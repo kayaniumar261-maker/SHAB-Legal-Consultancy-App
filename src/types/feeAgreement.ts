@@ -60,6 +60,12 @@ export interface FeeAgreement {
   generated_at: string | null;
   sent_at: string | null;
   signed_at: string | null;
+  signed_document_id: string | null;
+  success_fee_trigger: string | null;
+  scope_exclusions: string | null;
+  responsible_professional: string | null;
+  complaints_contact: string | null;
+  insurance_details: string | null;
   cancellation_reason: string | null;
   created_by: string | null;
   created_at: string;
@@ -129,7 +135,7 @@ export type FeeAgreementInsert = Pick<
   | 'payment_terms_days'
   | 'client_signatory_name'
   | 'client_signatory_title'
-> & {
+> & Partial<Pick<FeeAgreement, 'success_fee_trigger' | 'scope_exclusions' | 'responsible_professional' | 'complaints_contact' | 'insurance_details'>> & {
   status?: FeeAgreementStatus;
 };
 
@@ -143,6 +149,7 @@ export type FeeAgreementUpdate = Partial<
   generated_at?: string | null;
   sent_at?: string | null;
   signed_at?: string | null;
+  signed_document_id?: string | null;
 };
 
 export type FeeInstallmentInsert = Pick<

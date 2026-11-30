@@ -25,6 +25,7 @@ import {
   updateFeeInstallment,
 } from '../../services/feeAgreementService';
 import { generateAndFileServiceAgreement } from '../../services/serviceAgreementDocumentService';
+import { AgreementDocuments } from '../agreements/AgreementDocuments';
 import { getCompanySettings, type CompanySettings } from '../../services/companySettingsService';
 import {
   getFinancialLedger,
@@ -267,14 +268,15 @@ export function CaseBillingWorkspace({
                     <p>{tr("Document:")}{" "}{selected.document_status}{selected.agreement_document_version ? tr("· version {0}", [selected.agreement_document_version]) : ''}</p>
                   </div>
                   {['draft', 'active'].includes(selected.status) && <div className="fee-agreement-actions">
-                    <button className="fee-secondary-button" type="button" onClick={() => setEditingAgreement(selected)}><Pencil size={15} />{" "}{tr("Edit")}</button>
-                    <button className="fee-secondary-button" type="button" disabled={busyId === selected.id} onClick={() => void generateAgreementDocument()}><ScrollText size={15} /> {selected.agreement_document_id ? tr("New document version") : tr("Generate agreement")}</button>
-                    <button className="fee-secondary-button" type="button" onClick={() => setShowInstallmentForm(true)}><CalendarClock size={16} />{" "}{tr("Add Installment")}</button>
+                    <button className="fee-secondary-button" type="button" disabled={selected.document_status === 'signed'} onClick={() => setEditingAgreement(selected)}><Pencil size={15} />{" "}{tr("Edit")}</button>
+                    <button className="fee-secondary-button" type="button" disabled={busyId === selected.id || selected.document_status === 'signed'} onClick={() => void generateAgreementDocument()}><ScrollText size={15} /> {selected.agreement_document_id ? tr("New document version") : tr("Generate agreement")}</button>
+                    <button className="fee-secondary-button" type="button" disabled={selected.document_status === 'signed'} onClick={() => setShowInstallmentForm(true)}><CalendarClock size={16} />{" "}{tr("Add Installment")}</button>
                     <button className="fee-secondary-button" type="button" disabled={busyId === selected.id} onClick={() => void changeAgreementStatus('completed')}>{tr("Complete")}</button>
                     <button className="fee-danger-button" type="button" disabled={busyId === selected.id} onClick={() => void changeAgreementStatus('cancelled')}>{tr("Cancel agreement")}</button>
                   </div>}
                 </div>
 
+                <AgreementDocuments agreement={selected} caseReference={caseReference} onChanged={loadAgreements} />
                 <div className="fee-dashboard-heading">
                   <div><CircleDollarSign size={18} /><strong>{tr("Case Financial Position")}</strong></div>
                   <span>{tr("Agreement and live ledger totals")}</span>
@@ -321,7 +323,7 @@ export function CaseBillingWorkspace({
                           {busyId === installment.id ? <LoaderCircle className="fee-spin" size={18} /> : (
                             <>
                               {installment.status === 'planned' && <button type="button" onClick={() => void changeStatus(installment, 'ready')}>{tr("Mark ready")}</button>}
-                              {installment.status === 'planned' && <button type="button" onClick={() => setEditingInstallment(installment)}><Pencil size={13} />{" "}{tr("Edit")}</button>}
+                              {installment.status === 'planned' && selected.document_status !== 'signed' && <button type="button" onClick={() => setEditingInstallment(installment)}><Pencil size={13} />{" "}{tr("Edit")}</button>}
                               {installment.status === 'ready' && <button type="button" onClick={() => void invoiceInstallment(installment)}><FilePlus2 size={14} />{" "}{tr("Generate invoice")}</button>}
                               {['planned', 'ready'].includes(installment.status) && <button type="button" onClick={() => void changeStatus(installment, 'waived')}>{tr("Waive")}</button>}
                               {['planned', 'ready'].includes(installment.status) && <button type="button" onClick={() => void changeStatus(installment, 'cancelled')}>{tr("Cancel")}</button>}
@@ -376,8 +378,8 @@ function FeeStat({ label, value, warning = false }: { label: string; value: stri
   return <div className={`fee-summary-stat${warning ? ' warning' : ''}`}><span>{label}</span><strong>{value}</strong></div>;
 }
 
-function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaultVatRate, onClose, onSaved }: {
-  caseId: string; clientId: string; agreement?: FeeAgreementWithInstallments; vatEnabled: boolean; defaultVatRate: number; onClose: () => void; onSaved: () => Promise<void>;
+export function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaultVatRate, onClose, onSaved }: {
+  caseId: string | null; clientId: string; agreement?: FeeAgreementWithInstallments; vatEnabled: boolean; defaultVatRate: number; onClose: () => void; onSaved: () => Promise<void>;
 }) {
   const interfaceLanguage = useLocale();
   const [form, setForm] = useState({
@@ -387,6 +389,8 @@ function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaultVatRat
     service_category: agreement?.service_category ?? 'Legal Consultation', service_subcategory: agreement?.service_subcategory ?? '',
     scope_items: agreement?.scope_items?.join('\n') ?? '', payment_terms_days: String(agreement?.payment_terms_days ?? 7),
     client_signatory_name: agreement?.client_signatory_name ?? '', client_signatory_title: agreement?.client_signatory_title ?? '',
+    success_fee_trigger: agreement?.success_fee_trigger ?? '', scope_exclusions: agreement?.scope_exclusions ?? '',
+    responsible_professional: agreement?.responsible_professional ?? '', complaints_contact: agreement?.complaints_contact ?? 'info@shabadvocates.com', insurance_details: agreement?.insurance_details ?? '',
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -396,13 +400,18 @@ function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaultVatRat
     if (!form.title.trim() || Number(form.agreed_fee) < 0 || form.agreed_fee === '') {
       setError('Enter an agreement title and valid agreed fee.'); return;
     }
+    if (!Number.isFinite(Number(form.agreed_fee)) || !/^[A-Z]{3}$/.test(form.currency.trim().toUpperCase())) { setError('Enter a valid amount and three-letter currency.'); return; }
+    if (form.valid_from && form.valid_until && form.valid_until < form.valid_from) { setError('Valid until cannot be earlier than valid from.'); return; }
+    if (['success_fee','mixed'].includes(form.billing_model) && (!form.success_fee_trigger.trim() || !(Number(form.success_fee_percentage)>0))) { setError('Enter the success fee percentage and its precise trigger and calculation basis.'); return; }
     const payload: FeeAgreementInsert = {
       client_id: clientId, case_id: caseId, title: form.title.trim(), billing_model: form.billing_model,
       currency: form.currency.trim().toUpperCase(), agreed_fee: Number(form.agreed_fee), vat_rate: vatEnabled ? Number(form.vat_rate) : 0,
-      hourly_rate: form.hourly_rate ? Number(form.hourly_rate) : null,
-      success_fee_percentage: form.success_fee_percentage ? Number(form.success_fee_percentage) : null,
+      hourly_rate: form.billing_model==='hourly' && form.hourly_rate ? Number(form.hourly_rate) : null,
+      success_fee_percentage: ['success_fee','mixed'].includes(form.billing_model) && form.success_fee_percentage ? Number(form.success_fee_percentage) : null,
       agreement_date: form.agreement_date, valid_from: form.valid_from || null, valid_until: form.valid_until || null,
-      notes: form.notes.trim() || null, status: 'active',
+      notes: form.notes.trim() || null, status: 'draft',
+      success_fee_trigger: form.success_fee_trigger.trim() || null, scope_exclusions: form.scope_exclusions.trim() || null,
+      responsible_professional: form.responsible_professional.trim() || null, complaints_contact: form.complaints_contact.trim() || null, insurance_details: form.insurance_details.trim() || null,
       service_category: form.service_category, service_subcategory: form.service_subcategory.trim() || null,
       scope_items: form.scope_items.split('\n').map((item) => item.trim()).filter(Boolean),
       payment_terms_days: Number(form.payment_terms_days), client_signatory_name: form.client_signatory_name.trim() || null,
@@ -430,11 +439,16 @@ function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaultVatRat
     <label className="fee-field">{tr("Signatory title")}<input dir="auto" value={form.client_signatory_title} onChange={(e) => setForm({ ...form, client_signatory_title: e.target.value })} /></label>
     {form.billing_model === 'hourly' && <label className="fee-field">{tr("Hourly rate")}<input dir="ltr" type="number" min="0" step="0.01" value={form.hourly_rate} onChange={(e) => setForm({ ...form, hourly_rate: e.target.value })} /></label>}
     {['success_fee', 'mixed'].includes(form.billing_model) && <label className="fee-field">{tr("Success fee %")}<input dir="ltr" type="number" min="0" max="100" step="0.01" value={form.success_fee_percentage} onChange={(e) => setForm({ ...form, success_fee_percentage: e.target.value })} /></label>}
+    <label className="fee-field fee-field-wide">{tr("Excluded services")}<textarea dir="auto" rows={2} value={form.scope_exclusions} onChange={e=>setForm({...form,scope_exclusions:e.target.value})}/></label>
+    <label className="fee-field">{tr("Responsible lawyer or consultant")}<input dir="auto" value={form.responsible_professional} onChange={e=>setForm({...form,responsible_professional:e.target.value})}/></label>
+    <label className="fee-field">{tr("Complaints contact")}<input dir="auto" value={form.complaints_contact} onChange={e=>setForm({...form,complaints_contact:e.target.value})}/></label>
+    <label className="fee-field fee-field-wide">{tr("Professional insurance details")}<textarea dir="auto" rows={2} placeholder={tr("Insurer, policy and coverage details, or an accurate statement of coverage")} value={form.insurance_details} onChange={e=>setForm({...form,insurance_details:e.target.value})}/></label>
+    {['success_fee','mixed'].includes(form.billing_model)&&<label className="fee-field fee-field-wide">{tr("Success fee trigger and calculation basis")}<textarea dir="auto" rows={3} required placeholder={tr("Define the recovery or outcome, calculation basis and when payment becomes due")} value={form.success_fee_trigger} onChange={e=>setForm({...form,success_fee_trigger:e.target.value})}/></label>}
     <label className="fee-field fee-field-wide">{tr("Notes")}<textarea dir="auto" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
   </FeeModal>;
 }
 
-function InstallmentModal({ agreement, installment, vatEnabled, defaultVatRate, onClose, onSaved }: {
+export function InstallmentModal({ agreement, installment, vatEnabled, defaultVatRate, onClose, onSaved }: {
   agreement: FeeAgreementWithInstallments; installment?: FeeInstallment; vatEnabled: boolean; defaultVatRate: number; onClose: () => void; onSaved: () => Promise<void>;
 }) {
   const interfaceLanguage = useLocale();

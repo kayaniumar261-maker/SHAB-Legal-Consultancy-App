@@ -1,10 +1,10 @@
-Mobile layout corrections — v2.5.10.
+Service agreement improvements — v2.5.11.
 
-- Fixes the phone hearing-date badge laying out month/day/time horizontally and overlapping the client name.
-- Gives mobile hearing actions 44px tap targets and a clearer two-column layout.
-- Adds bottom-navigation clearance and mobile-friendly case/private-ledger inputs and table scrolling.
-- Repairs the client form fieldset scroll chain and uses dynamic viewport heights for client/task/hearing modals.
-- Keeps mobile form text at 16px to avoid focus zoom and preserves access to save controls at short viewport heights.
-- Adds automated Chromium layout checks across phone/tablet/desktop widths, LTR/RTL and short modal heights.
+- Applies the approved SHAB Legal Consultants FZC letterhead, original email and website, without addresses.
+- Adds clear fee stages, VAT, due dates and transparent earned-fee/cancellation provisions.
+- Provides draft previews, print/save-as-PDF, retained document versions and signed PDF uploads.
+- Protects signed terms and historical files, and rejects stale filings.
+- Adds a responsive agreement workspace with optional case linking and Arabic interface labels.
+- Checks professional details and fee reconciliation before filing.
 
-No record, permission or financial calculation changes. Includes all prior v2.5.9 fixes.
+Existing filed documents remain available and are not rewritten. Complete the responsible professional, complaints and insurance details before filing new versions. Signing status is recorded manually; it is not verified electronic signing.
