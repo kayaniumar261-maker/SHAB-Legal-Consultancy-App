@@ -42,6 +42,13 @@ jobs:
       - run: node scripts/check-agreement-documents.mjs
         env:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Agreement-layout-review-${{ github.sha }}
+          path: test-results/agreements/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: denoland/setup-deno@v2
         with:
           deno-version: 2.5.6
