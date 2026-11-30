@@ -1,7 +1,7 @@
 {
   "name": "shab-legal-consultancy-app",
   "private": true,
-  "version": "2.5.9",
+  "version": "2.5.10",
   "type": "module",
   "scripts": {
     "dev": "node ./scripts/start-dev.mjs --start",
@@ -38,6 +38,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "electron": "43.8.13",
     "electron-builder": "^26.15.3",
+    "playwright": "1.62.1",
     "typescript": "^5.7.2",
     "vite": "6.4.6"
   },

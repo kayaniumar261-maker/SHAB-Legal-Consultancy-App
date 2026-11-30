@@ -1,9 +1,10 @@
-Hearing register clarity and layout — v2.5.9.
+Mobile layout corrections — v2.5.10.
 
-- Replaces icon-sized stacked text buttons with readable View/Result actions and an expandable More actions section.
-- Makes client names prominent, distinguishes court/internal references and hides raw PENDING identifiers.
-- Flags past active hearings for result review and completed hearings without recorded outcomes. Does not change recorded statuses or outcomes.
-- Uses UAE calendar dates/times and day/week boundaries independent of the device timezone.
-- Improves responsive card layout and keyboard focus.
+- Fixes the phone hearing-date badge laying out month/day/time horizontally and overlapping the client name.
+- Gives mobile hearing actions 44px tap targets and a clearer two-column layout.
+- Adds bottom-navigation clearance and mobile-friendly case/private-ledger inputs and table scrolling.
+- Repairs the client form fieldset scroll chain and uses dynamic viewport heights for client/task/hearing modals.
+- Keeps mobile form text at 16px to avoid focus zoom and preserves access to save controls at short viewport heights.
+- Adds automated Chromium layout checks across phone/tablet/desktop widths, LTR/RTL and short modal heights.
 
-Includes all v2.5.8 client, task, hearing and private payment improvements. No database or financial data changes.
+No record, permission or financial calculation changes. Includes all prior v2.5.9 fixes.

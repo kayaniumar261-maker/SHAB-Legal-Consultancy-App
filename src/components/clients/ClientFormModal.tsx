@@ -283,8 +283,9 @@ export function ClientFormModal({
           </button>
         </header>
 
-        <form className="client-form" onSubmit={handleSubmit}><fieldset disabled={loading || checkingDuplicate} style={{border:0,padding:0,margin:0,minWidth:0}}>
+        <form className="client-form" onSubmit={handleSubmit}>
           {duplicateMatches.length > 0 && <div className="validation-error" role="status"><strong>{tr('Possible duplicate contact')}</strong><p>{tr('The phone or email matches an existing client. Review before creating a separate record.')}</p><ul>{duplicateMatches.map(match => <li key={match.id}>{match.company_name || match.full_name}</li>)}</ul><label><input type="checkbox" checked={allowDuplicate} onChange={event => setAllowDuplicate(event.target.checked)} /> {tr('These are different clients; save this as a separate record.')}</label></div>}
+          <fieldset className="client-form-fields" disabled={loading || checkingDuplicate}>
           <div className="client-form-grid">
             <div className="client-form-field">
               <span>{tr("Client Type")}<strong aria-hidden="true">*</strong>
@@ -481,6 +482,8 @@ export function ClientFormModal({
             </div></details>
           </div>
 
+          </fieldset>
+
           {error && (
             <div className="validation-error" role="alert">
               {tr(error)}
@@ -517,7 +520,7 @@ export function ClientFormModal({
                 : tr("Create Client")}
             </button>
           </footer>
-        </fieldset></form>
+        </form>
       </section>
     </div>
   );
