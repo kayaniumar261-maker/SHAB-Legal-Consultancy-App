@@ -62,7 +62,7 @@ import {
 import { DeletionRequestModal } from '../components/staff/DeletionRequestModal';
 import { useAccessProfile } from '../hooks/useAccessProfile';
 import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh';
-import { getHearingCaseReference } from '../utils/hearingReference';
+import { getHearingCaseReference, getHearingReferenceLabel, hearingNeedsResultReview, hearingDayKey, hearingDayStart, hearingWeekStart } from '../utils/hearingReference';
 
 import './Hearings.css';
 
@@ -87,87 +87,11 @@ function normalizeStatus(
   );
 }
 
-function startOfToday(): Date {
-  const date = new Date();
-
-  date.setHours(
-    0,
-    0,
-    0,
-    0,
-  );
-
-  return date;
-}
-
-function endOfToday(): Date {
-  const date = new Date();
-
-  date.setHours(
-    23,
-    59,
-    59,
-    999,
-  );
-
-  return date;
-}
-
-function startOfWeek(): Date {
-  const date =
-    startOfToday();
-
-  const day =
-    date.getDay();
-
-  const diff =
-    day === 0
-      ? -6
-      : 1 - day;
-
-  date.setDate(
-    date.getDate() +
-      diff,
-  );
-
-  return date;
-}
-
-function endOfWeek(): Date {
-  const date =
-    startOfWeek();
-
-  date.setDate(
-    date.getDate() +
-      6,
-  );
-
-  date.setHours(
-    23,
-    59,
-    59,
-    999,
-  );
-
-  return date;
-}
-
-function isSameDay(
-  value: string,
-  target: Date,
-): boolean {
-  const date =
-    new Date(value);
-
-  return (
-    date.getFullYear() ===
-      target.getFullYear() &&
-    date.getMonth() ===
-      target.getMonth() &&
-    date.getDate() ===
-      target.getDate()
-  );
-}
+function startOfToday(): Date { return hearingDayStart(); }
+function endOfToday(): Date { return new Date(hearingDayStart().getTime()+86400000-1); }
+function startOfWeek(): Date { return hearingWeekStart(); }
+function endOfWeek(): Date { return new Date(hearingWeekStart().getTime()+7*86400000-1); }
+function isSameDay(value:string,target:Date):boolean { return hearingDayKey(value)===hearingDayKey(target); }
 
 function isActiveHearing(
   hearing: Hearing,
@@ -883,6 +807,7 @@ export function Hearings() {
       ).toLocaleDateString(
         getLocale("en-AE"),
         {
+          timeZone: 'Asia/Dubai',
           weekday:
             'short',
 
@@ -906,6 +831,7 @@ export function Hearings() {
       ).toLocaleTimeString(
         getLocale("en-AE"),
         {
+          timeZone: 'Asia/Dubai',
           hour:
             '2-digit',
 
@@ -1394,7 +1320,7 @@ export function Hearings() {
                     key={
                       hearing.id
                     }
-                    className="hearing-record-card"
+                    className={hearingNeedsResultReview(hearing) ? "hearing-record-card hearing-needs-review" : "hearing-record-card"}
                   >
                     <div className="hearing-record-date">
                       <span>
@@ -1403,23 +1329,14 @@ export function Hearings() {
                         ).toLocaleDateString(
                           getLocale("en-AE"),
                           {
+                            timeZone: 'Asia/Dubai',
                             month:
                               'short',
                           },
                         )}
                       </span>
 
-                      <strong>
-                        {new Date(
-                          hearing.hearing_at,
-                        )
-                          .getDate()
-                          .toString()
-                          .padStart(
-                            2,
-                            '0',
-                          )}
-                      </strong>
+                      <strong>{new Intl.DateTimeFormat(getLocale('en-AE'),{day:'2-digit',timeZone:'Asia/Dubai'}).format(new Date(hearing.hearing_at))}</strong>
 
                       <small>
                         {formatTime(
@@ -1450,18 +1367,14 @@ export function Hearings() {
                           </div>
 
                           <h3>
-                            {hearing.title}
+                            {hearing.case?.client?.full_name?.trim() || hearing.title}
                           </h3>
+                          <p className="hearing-record-title">{hearing.title}</p>
 
-                          <p>{tr("Case reference:")}{' '}
-                            {getHearingCaseReference(hearing)}
-                          </p>
-                          {hearing.case?.matter_number?.trim() && (
-                            <p>{tr("Matter reference:")}{" "}<bdi dir="ltr">{hearing.case.matter_number}</bdi></p>
-                          )}
-                          {hearing.case?.client?.full_name?.trim() && (
-                            <p>{tr("Client:")}{" "}{hearing.case.client.full_name}</p>
-                          )}
+                          <p className="hearing-record-reference">{tr(getHearingReferenceLabel(hearing))}: <bdi dir="ltr">{getHearingCaseReference(hearing)}</bdi></p>
+                          {hearing.case?.matter_number?.trim() && hearing.case.matter_number !== getHearingCaseReference(hearing) && <details className="hearing-internal-reference"><summary>{tr('Internal reference')}</summary><bdi dir="ltr">{hearing.case.matter_number}</bdi></details>}
+                          {hearingNeedsResultReview(hearing) && <p className="hearing-review-notice" role="status">{tr('Past hearing date — review the result or correct the schedule.')}</p>}
+                          {status==='completed' && !hearing.outcome?.trim() && <p className="hearing-missing-result">{tr('Completed — outcome not recorded')}</p>}
                         </div>
                       </div>
 
@@ -1541,6 +1454,8 @@ export function Hearings() {
                         <span>{tr("View")}</span>
                       </button>
 
+                      <button type="button" className="hearing-result-button" onClick={() => handleEditHearing(hearing, true)}>{hearing.outcome?.trim() ? tr("Update result") : tr("Record hearing result")}</button>
+                      <details className="hearing-more-actions" onKeyDown={event=>{if(event.key==='Escape')event.currentTarget.open=false;}}><summary>{tr('More actions')}</summary><div className="hearing-actions-menu" onClick={event=>{if((event.target as HTMLElement).closest('button'))event.currentTarget.closest('details')?.removeAttribute('open');}}>
                       <button
                         type="button"
                         title={tr("Edit hearing")}
@@ -1557,7 +1472,6 @@ export function Hearings() {
                         <span>{tr("Edit")}</span>
                       </button>
 
-                      <button type="button" onClick={() => handleEditHearing(hearing, true)}>{tr("Record hearing result")}</button>
 
                       {canUpdateStatus && (
                         <>
@@ -1632,6 +1546,7 @@ export function Hearings() {
                           {administrator ? tr("Delete") : tr("Request deletion")}
                         </span>
                       </button>
+                      </div></details>
                     </div>
                   </article>
                 );
