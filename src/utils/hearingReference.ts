@@ -3,7 +3,7 @@ const realReference = (value: string | null | undefined) => {
  const reference=value?.trim();
  return reference && !/^PENDING(?:-|$)/i.test(reference) ? reference : '';
 };
-export function getHearingCaseReference(hearing: Hearing): string {
+export function getHearingCaseReference(hearing: Pick<Hearing,'case'>): string {
  return realReference(hearing.case?.court_case_number)
   || realReference(hearing.case?.case_number)
   || realReference(hearing.case?.matter_number)

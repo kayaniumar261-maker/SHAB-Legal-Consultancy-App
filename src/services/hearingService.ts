@@ -1,3 +1,4 @@
+import { getHearingCaseReference } from '../utils/hearingReference';
 import type { PostgrestError } from '@supabase/supabase-js';
 
 import { supabase } from '../lib/supabase';
@@ -822,9 +823,9 @@ export type HearingCaseOption = {
 export async function getCaseOptions(): Promise<HearingCaseOption[]> {
   const all: HearingCaseOption[] = [];
   for(let offset=0;;offset+=250) {
-    const result=await supabase.from('cases').select('id,case_number,client_id,court,assigned_staff_id,responsible_lawyer_id,client:clients(full_name)').order('case_number').order('id').range(offset,offset+249);
+    const result=await supabase.from('cases').select('id,case_number,matter_number,court_case_number,client_id,court,assigned_staff_id,responsible_lawyer_id,client:clients(full_name)').order('case_number').order('id').range(offset,offset+249);
     if(result.error)throw new Error(result.error.message);
-    all.push(...(result.data||[]).map((item:any)=>({...item,client_name:item.client?.full_name || 'Unknown'})));
+    all.push(...(result.data||[]).map((item:any)=>({...item,case_number:getHearingCaseReference({case:item}),client_name:item.client?.full_name || 'Unknown'})));
     if((result.data?.length||0)<250)break;
   }
   return all;
