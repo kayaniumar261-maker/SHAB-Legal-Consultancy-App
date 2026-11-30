@@ -1,5 +1,5 @@
 export type SalesPdfMonth = { month: string; amounts: number[]; transactions: {
-  date: string; reference: string; type: string; eligible: number | null; commission: number; advance: number; status: string;
+  date: string; reference: string; type: string; eligible: number | null; commission: number; advance: number; payment?: number; status: string;
 }[] };
 type SalesPdfReport = { from: string; to: string; generated: string; months: SalesPdfMonth[] };
 
@@ -55,7 +55,7 @@ export function downloadSalesPdf(report: SalesPdfReport, filename: string) {
   const columns = [60, 195, 485, 645, 815, 985, 1180];
   const tableHead = () => {
     box(60, y, 1120, 46, navy);
-    ['Date', 'Reference / activity', 'Eligible', 'Commission', 'Advance', 'Status'].forEach((label, i) =>
+    ['Date', 'Reference / activity', 'Eligible', 'Commission', 'Received', 'Status'].forEach((label, i) =>
       text(label, columns[i] + 12, y + 30, 18, '#fff', true));
     y += 46;
   };
@@ -80,8 +80,8 @@ export function downloadSalesPdf(report: SalesPdfReport, filename: string) {
       'Salary is the full monthly entitlement; future months are projections.',
       'Commissions use manually entered eligible amounts, not verified collections.',
       'Record each payment once. Do not also mark the same commission as paid.',
-      'A paid commission is treated as fully settled in its earned month.',
-      'Payment dates, partial settlements and bank reconciliation are not captured.',
+      'Legacy paid entries remain settled in their earned month.',
+      'Dated partial/full commission payments reduce their received month; no bank sync.',
       'Reports recalculate from current entries and rates; they are not locked accounts.',
       'Do not add monthly closing balances together: they include earlier balances.',
     ];
@@ -124,7 +124,7 @@ export function downloadSalesPdf(report: SalesPdfReport, filename: string) {
       typeLines.forEach((line, i) => text(line, 207, y + 27 + reference.length * 25 + i * 22, 17, '#64748b'));
       text(row.eligible === null ? '-' : number.format(row.eligible), 630, y + 30, 18, navy, false, true);
       text(row.commission ? number.format(row.commission) : '-', 800, y + 30, 18, navy, false, true);
-      text(row.advance ? number.format(row.advance) : '-', 970, y + 30, 18, navy, false, true);
+      text((row.advance || row.payment) ? number.format((row.advance || 0)+(row.payment || 0)) : '-', 970, y + 30, 18, navy, false, true);
       text(row.status, 997, y + 30, 18, row.status === 'Unpaid' ? '#8a520b' : '#246047');
       y += height;
     });

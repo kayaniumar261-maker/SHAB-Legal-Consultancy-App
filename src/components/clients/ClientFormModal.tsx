@@ -1,3 +1,4 @@
+import { findClientContactMatches } from '../../services/clientService';
 import { tr, useLocale } from '../../i18n/locale';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -114,6 +115,10 @@ export function ClientFormModal({
   const [hydratedDraftKey, setHydratedDraftKey] =
     useState<string | null>(null);
   const isOnline = useOnlineStatus();
+  const [duplicateMatches, setDuplicateMatches] = useState<Array<{id:string;full_name:string;company_name:string|null}>>([]);
+  const [allowDuplicate, setAllowDuplicate] = useState(false);
+  const [checkingDuplicate, setCheckingDuplicate] = useState(false);
+  useEffect(() => { setDuplicateMatches([]); setAllowDuplicate(false); }, [formState.email, formState.phone, client?.id, open]);
 
   useEffect(() => {
     if (!open) {
@@ -210,6 +215,17 @@ export function ClientFormModal({
       return;
     }
 
+    if (checkingDuplicate) return;
+    if (!allowDuplicate) {
+      setCheckingDuplicate(true);
+      try {
+        const matches = await findClientContactMatches(formState.email, formState.phone, client?.id);
+        setDuplicateMatches(matches);
+        if (matches.length) return;
+      } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not check contacts.'); return; }
+      finally { setCheckingDuplicate(false); }
+    }
+
     const payload: ClientInsert | ClientUpdate = {
       client_type: formState.client_type,
       full_name: formState.full_name.trim(),
@@ -267,7 +283,8 @@ export function ClientFormModal({
           </button>
         </header>
 
-        <form className="client-form" onSubmit={handleSubmit}>
+        <form className="client-form" onSubmit={handleSubmit}><fieldset disabled={loading || checkingDuplicate} style={{border:0,padding:0,margin:0,minWidth:0}}>
+          {duplicateMatches.length > 0 && <div className="validation-error" role="status"><strong>{tr('Possible duplicate contact')}</strong><p>{tr('The phone or email matches an existing client. Review before creating a separate record.')}</p><ul>{duplicateMatches.map(match => <li key={match.id}>{match.company_name || match.full_name}</li>)}</ul><label><input type="checkbox" checked={allowDuplicate} onChange={event => setAllowDuplicate(event.target.checked)} /> {tr('These are different clients; save this as a separate record.')}</label></div>}
           <div className="client-form-grid">
             <div className="client-form-field">
               <span>{tr("Client Type")}<strong aria-hidden="true">*</strong>
@@ -286,8 +303,26 @@ export function ClientFormModal({
               </select>
             </div>
 
+            {isCompany && <>
+                <div className="client-form-field">
+                  <span>{tr("Company Legal Name")}<strong aria-hidden="true">*</strong>
+                  </span>
+                  <input dir="auto"
+                    type="text"
+                    value={formState.company_name}
+                    onChange={(event) =>
+                      setFormState((current) => ({
+                        ...current,
+                        company_name: event.target.value,
+                      }))
+                    }
+                    placeholder={tr("Registered company name")}
+                  />
+                </div>
+            </>}
+
             <div className="client-form-field">
-              <span>{tr("Full Name")}<strong aria-hidden="true">*</strong>
+              <span>{isCompany ? tr("Contact Person") : tr("Full Name")}<strong aria-hidden="true">*</strong>
               </span>
               <input dir="auto"
                 type="text"
@@ -298,7 +333,7 @@ export function ClientFormModal({
                     full_name: event.target.value,
                   }))
                 }
-                placeholder={tr("Full legal name")}
+                placeholder={isCompany ? tr("Name of company contact") : tr("Full legal name")}
                 autoFocus
               />
             </div>
@@ -333,6 +368,7 @@ export function ClientFormModal({
               />
             </div>
 
+            <details className="client-form-field-wide client-additional"><summary>{tr("Identification, address and additional details")}</summary><div className="client-form-grid">
             <div className="client-form-field">
               <span>{tr("Nationality")}</span>
               <input dir="auto"
@@ -395,23 +431,7 @@ export function ClientFormModal({
               />
             </div>
 
-            {isCompany && (
-              <>
-                <div className="client-form-field">
-                  <span>{tr("Company Name")}<strong aria-hidden="true">*</strong>
-                  </span>
-                  <input dir="auto"
-                    type="text"
-                    value={formState.company_name}
-                    onChange={(event) =>
-                      setFormState((current) => ({
-                        ...current,
-                        company_name: event.target.value,
-                      }))
-                    }
-                    placeholder={tr("Registered company name")}
-                  />
-                </div>
+            {isCompany && <>
 
                 <div className="client-form-field">
                   <span>{tr("Trade License Number")}</span>
@@ -427,8 +447,7 @@ export function ClientFormModal({
                     placeholder={tr("License number")}
                   />
                 </div>
-              </>
-            )}
+            </>}
 
             <div className="client-form-field client-form-field-wide">
               <span>{tr("Address")}</span>
@@ -459,6 +478,7 @@ export function ClientFormModal({
                 placeholder={tr("Internal remarks or additional context")}
               />
             </div>
+            </div></details>
           </div>
 
           {error && (
@@ -488,7 +508,7 @@ export function ClientFormModal({
             <button
               type="submit"
               className="primary-action-button"
-              disabled={loading || !isOnline}
+              disabled={loading || checkingDuplicate || !isOnline}
             >
               {loading
                 ? tr("Saving…")
@@ -497,7 +517,7 @@ export function ClientFormModal({
                 : tr("Create Client")}
             </button>
           </footer>
-        </form>
+        </fieldset></form>
       </section>
     </div>
   );

@@ -729,11 +729,12 @@ export function Tasks() {
 
                     <td>
                       {task.due_at
-                        ? formatDate(task.due_at)
+                        ? new Intl.DateTimeFormat(getLocale(), {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dubai'}).format(new Date(task.due_at)) + ' (UAE)'
                         : '—'}
                     </td>
 
                     <td className="task-actions">
+                      {!['Completed','On Hold'].includes(task.status) && (!task.assigned_staff_id || !task.due_at) && <p role="status" className="task-missing-details">{!task.assigned_staff_id ? tr('Unassigned') : ''}{!task.assigned_staff_id && !task.due_at ? ' · ' : ''}{!task.due_at ? tr('No deadline') : ''}</p>}
                       {administrator && <TaskWhatsAppButton task={task} assignee={task.assigned_staff_id ? staff[task.assigned_staff_id] ?? tr("Unknown staff") : tr("Unassigned")} />}
                       {task.status !== 'Completed' ? (
                         <>

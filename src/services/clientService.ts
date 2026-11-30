@@ -311,3 +311,17 @@ export async function deleteClient(
     throw new Error(result.error.message);
   }
 }
+
+/** Reads only records visible under the caller's existing client permissions. */
+export async function findClientContactMatches(email: string, phone: string, excludeId?: string) {
+  const { matchingContacts } = await import('../utils/workflowEntry');
+  if (!email.trim() && !phone.trim()) return [];
+  const matches: Array<{id:string;full_name:string;company_name:string|null;email:string|null;phone:string|null}> = [];
+  for(let offset=0;;offset+=250) {
+    const result=await supabase.from('clients').select('id,full_name,company_name,email,phone').order('id').range(offset,offset+249);
+    if(result.error)throw new Error('Could not check for duplicate contacts. Please try again.');
+    matches.push(...matchingContacts(result.data||[],email,phone,excludeId));
+    if((result.data?.length||0)<250)break;
+  }
+  return matches;
+}
