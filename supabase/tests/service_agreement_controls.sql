@@ -55,6 +55,8 @@ begin
  update public.fee_agreements set document_status='signed',signed_document_id=signed_doc where id=a.id;
  rejected:=false;begin update public.fee_installments set milestone='New condition' where id=stage_id;exception when others then rejected:=true;end;
  if not rejected then raise exception 'Signed milestone could be edited.';end if;
+ rejected:=false;begin update public.fee_installments set agreement_id=(select id from public.fee_agreements where id<>a.id order by id limit 1) where id=stage_id;exception when others then rejected:=true;end;
+ if not rejected then raise exception 'Signed stage could be moved to another agreement.';end if;
  update public.fee_installments set status='ready' where id=stage_id;
 end $$;
 reset role;

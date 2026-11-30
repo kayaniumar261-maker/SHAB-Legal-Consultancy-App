@@ -53,6 +53,7 @@ create trigger shab_lock_signed_agreement before update or delete on public.fee_
 create function public.shab_agreement_installment_revision() returns trigger language plpgsql security invoker set search_path=pg_catalog,public as $$
 declare a public.fee_agreements%rowtype;
 begin
+ if tg_op='UPDATE' and new.agreement_id is distinct from old.agreement_id then raise exception 'Fee stages cannot be moved between agreements.'; end if;
  select * into a from public.fee_agreements where id=coalesce(new.agreement_id,old.agreement_id) for update;
  if a.document_status='signed' and (tg_op in ('INSERT','DELETE') or
   (to_jsonb(new)-array['vat_amount','total_amount','status','invoice_id','ready_at','invoiced_at','paid_at','waived_at','cancelled_at','status_reason','updated_at']) is distinct from
