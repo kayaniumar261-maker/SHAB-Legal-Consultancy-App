@@ -4,6 +4,8 @@
 
 v2.5.5 installs append-only application financial history. The automated restore test restores an isolated PGlite test database, including its history and role restrictions. It is **not evidence that a production Supabase backup can be recovered**.
 
+The dashboard inspection on 30 November 2026 found seven completed physical daily backups; the latest was 29 November 2026 20:23:05 UTC (30 November 00:23:05 UAE). An isolated new-project restore was quoted at USD 9.68/month compute plus USD 0 additional disk while the project exists; no paid project was created.
+
 Production recovery remains unverified until an actual backup is restored into an isolated destination and uploaded file contents are recovered. Do not restore over the live project as a test.
 
 ## Production recovery exercise
@@ -28,7 +30,7 @@ Production recovery remains unverified until an actual backup is restored into a
 
 ## Remaining decisions / external setup
 
-- Confidential documents: define authorised staff and an access-management flow before tightening policies. Existing files default to confidential; changing that flag's access meaning without this mapping could interrupt case work. Enforcement must cover both document metadata and Storage objects.
+- Confidential documents: owner selected administrators only on 30 November 2026. v2.5.6 applies restrictive document and Storage SELECT/UPDATE/DELETE policies. Staff can upload standard files; confidential uploads require an administrator. Unclassified uploaded objects are readable/removable only by administrators. Failed staff uploads that leave an orphan require administrator cleanup. Existing signed URLs remain valid until expiry (normally five minutes); downloaded copies cannot be recalled.
 - Windows signing: obtain a trusted signing identity and configure protected signing credentials. Current installers are unsigned; do not describe them as signed.
 - Task email: verify the sending domain/provider and configure server-side credentials, then test deliveries and overdue escalation before enabling the queue. WhatsApp sharing remains manual.
 - Moderate tooling advisories: evaluate compatible upstream fixes without downgrading the installer toolchain merely to silence npm audit.
