@@ -1,3 +1,4 @@
+import { FinancialHistory } from '../components/FinancialHistory';
 import { cents, monthIndex, commission, reconcile } from '../lib/salesAccounting';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -246,6 +247,7 @@ function SalesLedger() {
 
   return <section className="private-sales">
     <h1>My Sales &amp; Commission</h1>
+    <FinancialHistory privateLedger revision={refresh} />
     <p>Private to your app account. Figures are in AED.</p>
     <details><summary>How this account is calculated</summary>
       <p>Opening balance + full monthly salary + earned commission − money received − commission marked paid = closing balance. A positive balance is payable to you; an excess deduction carries separately.</p>

@@ -29,6 +29,7 @@ jobs:
       - run: npm run check:navigation
       - run: npm run check:realtime
       - run: node scripts/check-sales-accounting.mjs
+      - run: node scripts/check-financial-history.mjs
       - run: npm run check:behavior
       - uses: denoland/setup-deno@v2
         with:

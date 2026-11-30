@@ -1,9 +1,10 @@
-Security maintenance release v2.5.4.
+Security and accounting controls release v2.5.5.
 
-- Updates Electron to 43.8.13 and Vite to 6.4.6 within their existing major lines.
-- Pins patched Undici 6/7 dependencies and refreshes the lockfile.
-- Adds a high/critical dependency gate to application quality and Windows release checks.
+- Adds database-backed financial change history with before-and-after values, actor and UAE timestamps.
+- Private sales history remains restricted to its owner, including after deletion.
+- Firm finance history is available to administrators in Payments & Invoices.
+- Includes isolated regression tests for audit access, tamper prevention and test-database restoration.
 
-The existing SHAB interface, account permissions, data and financial calculations are unchanged. Existing private sales and PDF/Excel reporting features remain available.
+Initial snapshots mark when tracking began; historical edits before installation cannot be reconstructed. No balances, salaries, commissions or document permissions are changed.
 
-Automatic task email remains disabled pending sender setup. WhatsApp sharing remains a manual action.
+Production backup recovery still requires verification of an actual backup and uploaded files. Automatic task email remains disabled pending sender setup; WhatsApp sharing remains manual.
