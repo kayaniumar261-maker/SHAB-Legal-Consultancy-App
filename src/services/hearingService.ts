@@ -814,58 +814,20 @@ export type HearingCaseOption = {
   case_number: string;
   client_id: string;
   client_name: string;
+  court: string | null;
+  assigned_staff_id: string | null;
+  responsible_lawyer_id: string | null;
 };
 
-export async function getCaseOptions(): Promise<
-  HearingCaseOption[]
-> {
-  const result = await supabase
-    .from('cases')
-    .select(`
-      id,
-      case_number,
-      client_id,
-      client:clients (
-        full_name
-      )
-    `)
-    .in(
-      'status',
-      [
-        'open',
-        'active',
-        'pending',
-      ],
-    )
-    .order(
-      'case_number',
-      {
-        ascending: true,
-      },
-    );
-
-  if (result.error) {
-    throw new Error(
-      result.error.message,
-    );
+export async function getCaseOptions(): Promise<HearingCaseOption[]> {
+  const all: HearingCaseOption[] = [];
+  for(let offset=0;;offset+=250) {
+    const result=await supabase.from('cases').select('id,case_number,client_id,court,assigned_staff_id,responsible_lawyer_id,client:clients(full_name)').order('case_number').order('id').range(offset,offset+249);
+    if(result.error)throw new Error(result.error.message);
+    all.push(...(result.data||[]).map((item:any)=>({...item,client_name:item.client?.full_name || 'Unknown'})));
+    if((result.data?.length||0)<250)break;
   }
-
-  return (
-    result.data ?? []
-  ).map((item: any) => ({
-    id:
-      item.id,
-
-    case_number:
-      item.case_number,
-
-    client_id:
-      item.client_id,
-
-    client_name:
-      item.client?.full_name ??
-      'Unknown',
-  }));
+  return all;
 }
 
 /* =========================================================

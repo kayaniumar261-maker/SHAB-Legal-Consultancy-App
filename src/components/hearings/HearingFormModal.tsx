@@ -1,3 +1,4 @@
+import { SearchableCaseSelect } from '../SearchableCaseSelect';
 import { tr, useLocale } from '../../i18n/locale';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -19,6 +20,7 @@ import './HearingFormModal.css';
 
 type HearingFormModalProps = {
   hearing?: Hearing;
+  recordResult?: boolean;
   preselectedCaseId?: string;
   preselectedClientId?: string;
   onClose: () => void;
@@ -30,6 +32,9 @@ type CaseOption = {
   case_number: string;
   client_id?: string;
   client_name: string;
+  court?: string | null;
+  assigned_staff_id?: string | null;
+  responsible_lawyer_id?: string | null;
 };
 
 type StaffOption = {
@@ -74,6 +79,7 @@ function toIsoDateTime(value: string | null | undefined): string | null {
 
 export function HearingFormModal({
   hearing,
+  recordResult = false,
   preselectedCaseId,
   preselectedClientId,
   onClose,
@@ -181,6 +187,10 @@ export function HearingFormModal({
     () => caseOptions.find((item) => item.id === formData.case_id),
     [caseOptions, formData.case_id, interfaceLanguage]
   );
+
+  useEffect(() => {
+    if (!hearing && selectedCase) setFormData(current => ({...current, court: current.court || selectedCase.court || '', assigned_staff_id: current.assigned_staff_id || selectedCase.responsible_lawyer_id || selectedCase.assigned_staff_id || null}));
+  }, [selectedCase?.id, caseOptions, hearing]);
 
   const selectedStaff = useMemo(
     () => staffOptions.find((item) => item.id === formData.assigned_staff_id),
@@ -308,7 +318,7 @@ export function HearingFormModal({
               {isEditing ? tr("Update court schedule") : tr("New court schedule")}
             </span>
             <h2 id="hearing-form-title">
-              {isEditing ? tr("Edit Hearing") : tr("Schedule Hearing")}
+              {recordResult ? tr("Record hearing result") : isEditing ? tr("Edit Hearing") : tr("Schedule Hearing")}
             </h2>
             <p>{tr("Record the matter, court details, assigned professional, timing, reminder and hearing notes.")}</p>
           </div>
@@ -347,23 +357,7 @@ export function HearingFormModal({
                 <div className="hearing-form-group hearing-form-group-full">
                   <label htmlFor="case_id">{tr("Matter")}{" "}<span className="hearing-required">*</span>
                   </label>
-                  <select
-                    id="case_id"
-                    name="case_id"
-                    value={formData.case_id}
-                    onChange={handleSelectChange}
-                    disabled={disabled || Boolean(preselectedCaseId)}
-                    className={validationErrors.case_id ? 'is-invalid' : ''}
-                  >
-                    <option value="">
-                      {loadingOptions ? tr("Loading matters...") : tr("Select a matter")}
-                    </option>
-                    {caseOptions.map((caseOption) => (
-                      <option key={caseOption.id} value={caseOption.id}>
-                        {caseOption.case_number} — {caseOption.client_name}
-                      </option>
-                    ))}
-                  </select>
+                  <SearchableCaseSelect id="case_id" value={formData.case_id} disabled={disabled || Boolean(preselectedCaseId)} options={visibleCaseOptions.map(item=>({id:item.id,label:item.client_name+' — '+item.case_number}))} onChange={id=>{const item=caseOptions.find(option=>option.id===id);updateField('case_id',id);if(!hearing)setFormData(current=>({...current,court:item?.court||'',assigned_staff_id:item?.responsible_lawyer_id||item?.assigned_staff_id||null}));}} />
                   {selectedCase && (
                     <span className="hearing-field-hint">{tr("Client:")}{" "}{selectedCase.client_name}
                     </span>
@@ -597,13 +591,12 @@ export function HearingFormModal({
                   >
                     <option value="Scheduled">{tr("Scheduled")}</option>
                     <option value="Pending">{tr("Pending")}</option>
-                    <option value="Completed">{tr("Completed")}</option>
-                    <option value="Adjourned">{tr("Adjourned")}</option>
+                    {hearing && <><option value="Completed">{tr("Completed")}</option><option value="Adjourned">{tr("Adjourned")}</option></>}
                     <option value="Cancelled">{tr("Cancelled")}</option>
                   </select>
                 </div>
 
-                <div className="hearing-form-group hearing-form-group-full">
+                {hearing && <details className="hearing-form-group hearing-form-group-full" open={recordResult || undefined}><summary>{tr('Record hearing result')}</summary><div className="hearing-form-grid">                <div className="hearing-form-group hearing-form-group-full">
                   <label htmlFor="outcome">{tr("Outcome / Court Direction")}</label>
                   <input dir="auto"
                     id="outcome"
@@ -628,6 +621,7 @@ export function HearingFormModal({
                     disabled={disabled}
                   />
                 </div>
+                </div></details>}
               </div>
             </section>
           </div>

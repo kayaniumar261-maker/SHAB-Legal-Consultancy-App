@@ -1,3 +1,5 @@
+import { SearchableCaseSelect } from '../SearchableCaseSelect';
+import { dubaiDateTime, taskDeadline } from '../../utils/workflowEntry';
 import { tr, useLocale } from '../../i18n/locale';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 
@@ -33,6 +35,7 @@ type FormState = {
   priority: TaskPriority;
   status: TaskStatus;
   due_at: string;
+  due_time: string;
 };
 
 const emptyState: FormState = {
@@ -44,6 +47,7 @@ const emptyState: FormState = {
   priority: 'Medium',
   status: 'Pending',
   due_at: '',
+  due_time: '',
 };
 
 function loadSavedTaskDraft(
@@ -145,7 +149,8 @@ export function TaskFormModal({
         assigned_staff_id: task.assigned_staff_id ?? '',
         priority: task.priority,
         status: task.status,
-        due_at: task.due_at ? task.due_at.split('T')[0] : '',
+        due_at: dubaiDateTime(task.due_at).slice(0,10),
+        due_time: dubaiDateTime(task.due_at).slice(11,16),
       };
 
       setFormState(
@@ -237,14 +242,6 @@ export function TaskFormModal({
     };
   }, [open]);
 
-  const filteredCases = useMemo(() => {
-    if (!formState.client_id) {
-      return [];
-    }
-
-    return cases.filter((c) => c.client_id === formState.client_id);
-  }, [cases, formState.client_id, interfaceLanguage]);
-
   const validationErrors = useMemo(() => {
     const errors: string[] = [];
 
@@ -276,9 +273,9 @@ export function TaskFormModal({
       assigned_staff_id: formState.assigned_staff_id || null,
       priority: formState.priority,
       status: formState.status,
-      due_at: formState.due_at || null,
-      completed_at: null,
-      created_by: null,
+      due_at: taskDeadline(formState.due_at, formState.due_time),
+      completed_at: formState.status === 'Completed' ? (task?.completed_at || new Date().toISOString()) : null,
+      ...(task ? {} : { created_by: user?.id || null }),
     };
 
     try {
@@ -356,48 +353,8 @@ export function TaskFormModal({
                 />
               </div>
 
-              <div className="task-form-field">
-                <span>{tr("Client")}</span>
-                <select
-                  value={formState.client_id}
-                  onChange={(event) =>
-                    setFormState((current) => ({
-                      ...current,
-                      client_id: event.target.value,
-                      case_id: '',
-                    }))
-                  }
-                >
-                  <option value="">{tr("Select client")}</option>
-                  {clients.map((client) => (
-                    <option key={client.id} value={client.id}>
-                      {client.full_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="task-form-field">
-                <span>{tr("Case")}</span>
-                <select
-                  value={formState.case_id}
-                  onChange={(event) =>
-                    setFormState((current) => ({
-                      ...current,
-                      case_id: event.target.value,
-                    }))
-                  }
-                  disabled={!formState.client_id}
-                >
-                  <option value="">{tr("Select case")}</option>
-                  {filteredCases.map((caseOption) => (
-                    <option key={caseOption.id} value={caseOption.id}>
-                      {caseOption.case_number} - {caseOption.case_type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
+              <div className="task-form-field"><span>{tr('Client name — Case number')}</span><SearchableCaseSelect id="task_case_id" value={formState.case_id} options={cases.map(item=>({id:item.id,label:(clients.find(client=>client.id===item.client_id)?.full_name || tr('Unknown client'))+' — '+item.case_number+' — '+item.case_type}))} disabled={loading} onChange={id=>{const selected=cases.find(item=>item.id===id);setFormState(current=>({...current,case_id:id,client_id:selected?.client_id || current.client_id}));}} /></div>
+              <div className="task-form-field"><span>{tr('Client (for tasks without a case)')}</span><select value={formState.client_id} disabled={Boolean(formState.case_id) || loading} onChange={event=>setFormState(current=>({...current,client_id:event.target.value}))}><option value="">{tr('No linked client')}</option>{clients.map(client=><option key={client.id} value={client.id}>{client.full_name}</option>)}</select></div>
               <div className="task-form-field">
                 <span>{tr("Assigned To")}</span>
                 <select
@@ -467,6 +424,9 @@ export function TaskFormModal({
                   }
                 />
               </div>
+              <div className="task-form-field"><span>{tr('Due time (UAE, optional)')}</span><input type="time" value={formState.due_time} disabled={!formState.due_at || loading} onChange={event=>setFormState(current=>({...current,due_time:event.target.value}))} /><small>{tr('Without a time, the deadline is 11:59 PM UAE time on the selected date.')}</small></div>
+              {(!formState.assigned_staff_id || !formState.due_at) && <div className="validation-error" role="status">{!formState.assigned_staff_id && <p>{tr('Unassigned: no staff member will receive an assignment alert.')}</p>}{!formState.due_at && <p>{tr('No deadline: this task cannot become overdue or trigger overdue reminders.')}</p>}</div>}
+
             </div>
 
             {error ? (

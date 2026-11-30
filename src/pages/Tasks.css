@@ -1000,3 +1000,4 @@
     content: none;
   }
 }
+.task-missing-details{padding:7px 10px;border-radius:8px;background:#fff4db;color:#8a520b;font-size:12px;font-weight:700}

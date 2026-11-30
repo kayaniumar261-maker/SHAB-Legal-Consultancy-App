@@ -180,6 +180,7 @@ function isActiveHearing(
 }
 
 export function Hearings() {
+  const [recordResult, setRecordResult] = useState(false);
   const interfaceLanguage = useLocale();
   const { profile } = useAccessProfile();
   const administrator = profile?.access_role === 'administrator' && profile.is_active;
@@ -672,7 +673,9 @@ export function Hearings() {
   const handleEditHearing =
     (
       hearing: Hearing,
+      resultMode = false,
     ) => {
+      setRecordResult(resultMode);
       setSelectedHearing(
         hearing,
       );
@@ -1554,6 +1557,8 @@ export function Hearings() {
                         <span>{tr("Edit")}</span>
                       </button>
 
+                      <button type="button" onClick={() => handleEditHearing(hearing, true)}>{tr("Record hearing result")}</button>
+
                       {canUpdateStatus && (
                         <>
                           <button
@@ -1712,6 +1717,7 @@ export function Hearings() {
 
       {showFormModal && (
         <HearingFormModal
+          recordResult={Boolean(selectedHearing) && recordResult}
           hearing={
             selectedHearing ||
             undefined
