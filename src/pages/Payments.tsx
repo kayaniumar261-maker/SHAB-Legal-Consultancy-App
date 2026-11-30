@@ -1,3 +1,4 @@
+import { FinancialHistory } from '../components/FinancialHistory';
 import { tr, getLocale, useLocale } from '../i18n/locale';
 import {
   AlertCircle,
@@ -1900,6 +1901,7 @@ export function Payments() {
 
   return (
     <div className="payments-page page-container">
+      <FinancialHistory />
       <section className="page-heading payments-heading">
         <div>
           <p className="page-eyebrow">{tr("Finance management")}</p>
