@@ -1,7 +1,7 @@
-/* Preserve the modal's flex/scroll chain through the disabled client fieldset. */
-.app-shell .client-form>fieldset{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
-.app-shell .client-form>fieldset>.client-form-grid{min-height:0;flex:1 1 auto;overscroll-behavior:contain}
-.app-shell .client-form>fieldset>.validation-error{max-height:25dvh;overflow:auto;flex-shrink:0}
+/* Only the field region scrolls; the save footer remains a sibling. */
+.app-shell .client-form>.client-form-fields{display:block;flex:1 1 auto;min-height:0;min-width:0;margin:0;padding:0;border:0;overflow-y:auto;overscroll-behavior:contain}
+.app-shell .client-form-fields>.client-form-grid{overflow:visible;min-height:auto}
+.app-shell .client-form>.validation-error{max-height:25dvh;overflow:auto;flex-shrink:0}
 .app-shell .client-form-actions,.app-shell .client-form-draft-note{flex-shrink:0}
 .app-shell .client-additional>.client-form-grid{overflow:visible;min-height:auto}
 .private-sales fieldset,.private-sales-table,.financial-history{min-width:0;max-width:100%}
@@ -39,10 +39,11 @@
  .app-shell .private-sales-table th,.app-shell .private-sales-table td{min-width:100px}
  .app-shell .client-modal-layer,.app-shell .task-modal-layer,.app-shell .hearing-modal-overlay{padding:8px!important;align-items:center!important;justify-content:center!important;inset:0!important;width:100%!important;height:100dvh!important}
  .app-shell .client-modal,.app-shell .task-modal,.app-shell .hearing-modal{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 16px)!important;margin:0!important;min-width:0;border-radius:14px!important;padding-bottom:0!important}
- .app-shell .client-form>fieldset{min-width:0!important}
+ .app-shell .client-form>.client-form-fields{min-width:0!important}
  .app-shell .client-form-grid,.app-shell .task-form-grid,.app-shell .hearing-form-grid,.app-shell .hearing-form-grid-three{grid-template-columns:minmax(0,1fr)!important}
  .app-shell .task-modal-body{padding:0!important;display:block!important;overflow-y:auto!important;overscroll-behavior:contain;min-height:0}
  .app-shell .task-form-grid{overflow:visible!important;min-height:auto!important;flex:none!important}
+ .app-shell .client-modal{height:calc(100dvh - 16px)!important}
  .app-shell .client-modal :where(input:not([type=checkbox]),select,textarea),.app-shell .task-modal .task-form-field :where(input,select,textarea),.app-shell .hearing-modal :where(input,select,textarea){width:100%;min-width:0;max-width:100%;min-height:44px!important;font-size:16px!important}
  .app-shell .client-modal-close,.app-shell .task-modal-close,.app-shell .hearing-modal-close{width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 44px!important}
  .app-shell .client-form-actions,.app-shell .task-form-actions,.app-shell .hearing-form-footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;flex-shrink:0}
