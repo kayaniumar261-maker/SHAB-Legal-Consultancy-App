@@ -37,7 +37,7 @@ export function buildServiceAgreementHtml({agreement:a,client,caseReference}:Agr
  heading('Service Fees and Payment Schedule'),...fees,
  ...(stages.length?[row('Total scheduled fees including VAT',money(stageTotal))]:[]),
  ...(a.billing_model==='hourly'?[paragraph('Hourly rate: '+money(Number(a.hourly_rate))+'. Charges follow documented time actually worked; any stated estimate is not a fixed entitlement to unworked fees.')]:[]),
- ...(Number(a.success_fee_percentage)>0?[paragraph('<strong>Success fee: '+Number(a.success_fee_percentage).toFixed(2)+'%.</strong> '+e(a.success_fee_trigger || 'The trigger and basis must be agreed before signing.')+' Any entitlement remains subject to applicable law.')]:[]),
+ ...(['success_fee','mixed'].includes(a.billing_model)&&Number(a.success_fee_percentage)>0?[paragraph('<strong>Success fee: '+Number(a.success_fee_percentage).toFixed(2)+'%.</strong> '+e(a.success_fee_trigger || 'The trigger and basis must be agreed before signing.')+' Any entitlement remains subject to applicable law.')]:[]),
  ...(a.valid_from||a.valid_until?[paragraph('Engagement period: '+(a.valid_from?date(a.valid_from):'from signature')+' to '+(a.valid_until?date(a.valid_until):'completion of the agreed scope')+'.')]:[]),
  paragraph('<strong>Responsible professional:</strong> '+e(a.responsible_professional || 'To be completed before signing.')),
  heading('Confidentiality'),paragraph('Information and materials provided by the Second Party will be treated confidentially, subject to applicable law, professional duties and disclosures necessary to carry out the agreed instructions.'),signatures

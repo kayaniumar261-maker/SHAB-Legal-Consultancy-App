@@ -19,7 +19,7 @@ export function AgreementDocuments({agreement:a,caseReference,onChanged}:{agreem
   if(file.size>25*1024*1024||!file.name.toLowerCase().endsWith('.pdf')||await file.slice(0,5).text()!=='%PDF-')throw Error('Choose a signed PDF of 25 MB or less.');
   if(!window.confirm(tr('Confirm this PDF is the signed copy of the latest filed version. Signing locks the terms and fee stages; amendments require a new agreement.')))return;
   const doc=await uploadDocument({file,name:`${a.agreement_number}-Signed-v${a.agreement_document_version}.pdf`,document_type:'Signed Service Agreement',client_id:a.client_id,case_id:a.case_id,is_confidential:true,description:`Signed copy supplied by administrator · ${a.agreement_number} v${a.agreement_document_version}`});
-  try{await updateStatus({signed_document_id:doc.id,document_status:'signed',signed_at:new Date().toISOString()});}catch(e){throw Error(`${e instanceof Error?e.message:'Status not saved.'} The uploaded PDF remains in Documents for review.`);}
+  try{await updateStatus({signed_document_id:doc.id,document_status:'signed',status:'active',signed_at:new Date().toISOString()});}catch(e){throw Error(`${e instanceof Error?e.message:'Status not saved.'} The uploaded PDF remains in Documents for review.`);}
  }
  const printScript=`<script>addEventListener('message',async event=>{if(event.source!==parent||event.data!=='shab-print-agreement')return;await document.fonts.ready;for(let i=0;i<100&&!document.documentElement.dataset.ready;i++)await new Promise(r=>setTimeout(r,30));if(document.documentElement.dataset.error)return;window.print();});</script>`;
  return <section className="agreement-documents" aria-label={tr('Agreement documents')}>

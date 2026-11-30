@@ -406,8 +406,8 @@ export function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaul
     const payload: FeeAgreementInsert = {
       client_id: clientId, case_id: caseId, title: form.title.trim(), billing_model: form.billing_model,
       currency: form.currency.trim().toUpperCase(), agreed_fee: Number(form.agreed_fee), vat_rate: vatEnabled ? Number(form.vat_rate) : 0,
-      hourly_rate: form.hourly_rate ? Number(form.hourly_rate) : null,
-      success_fee_percentage: form.success_fee_percentage ? Number(form.success_fee_percentage) : null,
+      hourly_rate: form.billing_model==='hourly' && form.hourly_rate ? Number(form.hourly_rate) : null,
+      success_fee_percentage: ['success_fee','mixed'].includes(form.billing_model) && form.success_fee_percentage ? Number(form.success_fee_percentage) : null,
       agreement_date: form.agreement_date, valid_from: form.valid_from || null, valid_until: form.valid_until || null,
       notes: form.notes.trim() || null, status: 'draft',
       success_fee_trigger: form.success_fee_trigger.trim() || null, scope_exclusions: form.scope_exclusions.trim() || null,
