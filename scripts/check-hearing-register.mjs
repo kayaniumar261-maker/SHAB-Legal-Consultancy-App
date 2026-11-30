@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import ts from 'typescript';
+const m={exports:{}};vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/utils/hearingReference.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module:m,exports:m.exports,Date,Intl,Number});
+const {getHearingCaseReference:ref,getHearingReferenceLabel:label,hearingNeedsResultReview:review,hearingDayStart:day,hearingWeekStart:week}=m.exports;
+const hearing={case:{court_case_number:null,case_number:'PENDING-1796026020859',matter_number:'SHAB-M-2026-000180'},hearing_at:'2026-10-28T09:19:00Z',status:'Scheduled'};
+assert.equal(ref(hearing),'SHAB-M-2026-000180');assert.equal(label(hearing),'Internal reference');
+assert.equal(ref({...hearing,case:{...hearing.case,court_case_number:'2617/2026'}}),'2617/2026');assert.equal(label({...hearing,case:{...hearing.case,court_case_number:'2617/2026'}}),'Court case number');
+assert.equal(ref({...hearing,case:null}),'Case reference unavailable');assert.equal(review(hearing,new Date('2026-11-30T09:00:00Z')),true);assert.equal(review({...hearing,status:'Completed'},new Date('2026-11-30T09:00:00Z')),false);assert.equal(review({...hearing,hearing_at:'invalid'},new Date()),false);
+assert.equal(day(new Date('2026-11-29T21:00:00Z')).toISOString(),'2026-11-29T20:00:00.000Z');assert.equal(week(new Date('2026-11-29T21:00:00Z')).toISOString(),'2026-11-29T20:00:00.000Z');
+assert.equal(review({...hearing,hearing_at:'2026-11-29T20:30:00Z'},new Date('2026-11-29T21:00:00Z')),false,'same UAE day is not past-day review');
+const css=fs.readFileSync('src/pages/Hearings.css','utf8');assert.match(css,/\.hearing-record-actions button,\.hearing-more-actions>summary\{width:auto;height:auto/);assert.match(css,/@media\(max-width:680px\)/);
+console.log('Hearing register passed: pending/internal/official reference labels, status-safe review flags, UAE midnight/week boundaries and responsive text-action sizing.');

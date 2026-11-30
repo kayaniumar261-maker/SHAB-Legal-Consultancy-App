@@ -1933,5 +1933,13 @@
   "Unassigned: no staff member will receive an assignment alert.": "غير مسندة: لن يتلقى أي موظف إشعار إسناد لهذه المهمة.",
   "No deadline: this task cannot become overdue or trigger overdue reminders.": "لا يوجد موعد نهائي: لن تُصنف هذه المهمة كمتأخرة ولن تُفعّل تذكيرات التأخير.",
   "Record hearing result": "تسجيل نتيجة الجلسة",
-  "No deadline": "بدون موعد نهائي"
+  "No deadline": "بدون موعد نهائي",
+  "More actions": "إجراءات إضافية",
+  "Internal reference": "المرجع الداخلي",
+  "Court case number": "رقم القضية بالمحكمة",
+  "Case reference": "مرجع القضية",
+  "Past hearing date — review the result or correct the schedule.": "تاريخ الجلسة سابق؛ راجع النتيجة أو صحح الموعد.",
+  "Completed — outcome not recorded": "مكتملة — لم تُسجّل النتيجة",
+  "Update result": "تحديث النتيجة",
+  "(UAE time)": "(بتوقيت الإمارات)"
 }

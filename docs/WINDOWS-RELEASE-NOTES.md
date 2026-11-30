@@ -1,11 +1,9 @@
-Workflow improvements — v2.5.8.
+Hearing register clarity and layout — v2.5.9.
 
-- Client entry starts with contact details; identification/address remain expandable. Company legal name and contact person are distinct.
-- Duplicate email/phone warnings include UAE phone formats and allow an explicit separate-client override.
-- Search client name or case number when linking tasks or hearings. Hearing defaults come from the selected case and remain editable.
-- Hearing results have a separate action; scheduling hides result fields.
-- Tasks flag missing assignment/deadlines and support optional UAE-time deadlines. Date-only deadlines use 11:59 PM UAE time; existing timestamps are retained when editing.
-- Private commissions support separate dated partial/full receipts, remaining balances, removal history and PDF/Excel payment detail. Legacy paid entries retain their original treatment.
-- Database payment caps and owner-only access protect private payments and their audit history. Existing advances, salaries, commission rates and opening balances are unchanged. Record each receipt once as an advance or commission payment.
+- Replaces icon-sized stacked text buttons with readable View/Result actions and an expandable More actions section.
+- Makes client names prominent, distinguishes court/internal references and hides raw PENDING identifiers.
+- Flags past active hearings for result review and completed hearings without recorded outcomes. Does not change recorded statuses or outcomes.
+- Uses UAE calendar dates/times and day/week boundaries independent of the device timezone.
+- Improves responsive card layout and keyboard focus.
 
-No historical data is converted or deleted. Existing legacy paid flags remain compatible; use dated payments in the new UI. Reports recalculate from current rates and are not bank reconciliation. Task email still requires provider/scheduler setup; WhatsApp sharing is manual.
+Includes all v2.5.8 client, task, hearing and private payment improvements. No database or financial data changes.

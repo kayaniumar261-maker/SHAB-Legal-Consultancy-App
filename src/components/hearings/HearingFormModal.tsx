@@ -1,3 +1,4 @@
+import { dubaiDateTime } from '../../utils/workflowEntry';
 import { SearchableCaseSelect } from '../SearchableCaseSelect';
 import { tr, useLocale } from '../../i18n/locale';
 import { useEffect, useMemo, useState } from 'react';
@@ -59,22 +60,11 @@ const DEFAULT_FORM: HearingInsert = {
   created_by: null,
 };
 
-function toLocalDateTimeValue(value: string | null | undefined): string {
-  if (!value) return '';
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value.slice(0, 16);
-  }
-
-  const offset = date.getTimezoneOffset();
-  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
-}
-
-function toIsoDateTime(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toISOString();
+function toLocalDateTimeValue(value:string|null|undefined):string{return dubaiDateTime(value);}
+function toIsoDateTime(value:string|null|undefined):string|null {
+ if(!value)return null;
+ const date=new Date(value+'+04:00');
+ return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
 export function HearingFormModal({
@@ -427,7 +417,7 @@ export function HearingFormModal({
               <div className="hearing-form-grid hearing-form-grid-three">
                 <div className="hearing-form-group">
                   <label htmlFor="hearing_at">
-                    <CalendarDays size={15} />{tr("Start Date & Time")}{" "}<span className="hearing-required">*</span>
+                    <CalendarDays size={15} />{tr("Start Date & Time")}{" "}{tr("(UAE time)")}{" "}<span className="hearing-required">*</span>
                   </label>
                   <input dir="ltr"
                     id="hearing_at"
@@ -445,7 +435,7 @@ export function HearingFormModal({
 
                 <div className="hearing-form-group">
                   <label htmlFor="end_at">
-                    <Clock3 size={15} />{tr("Expected End")}</label>
+                    <Clock3 size={15} />{tr("Expected End")}{" "}{tr("(UAE time)")}</label>
                   <input dir="ltr"
                     id="end_at"
                     name="end_at"
