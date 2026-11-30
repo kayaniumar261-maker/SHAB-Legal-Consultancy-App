@@ -318,6 +318,13 @@ export async function uploadDocument(
     );
   }
 
+  if (is_confidential) {
+    const access = await supabase.rpc('shab_is_administrator');
+    if (access.error || access.data !== true) {
+      throw new Error('Only administrators can upload confidential documents.');
+    }
+  }
+
   const storagePath =
     createStoragePath(
       file,

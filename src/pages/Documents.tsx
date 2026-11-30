@@ -461,7 +461,7 @@ export function Documents() {
           null,
 
         is_confidential:
-          uploadForm.is_confidential,
+          administrator ? uploadForm.is_confidential : false,
 
         description:
           uploadForm.description.trim() ||
@@ -1265,7 +1265,7 @@ export function Documents() {
                 />
               </label>
 
-              <label className="document-confidential-field">
+              {administrator ? <label className="document-confidential-field">
                 <input
                   type="checkbox"
                   checked={
@@ -1282,8 +1282,8 @@ export function Documents() {
                   }
                 />
 
-                <span>{tr("Confidential document")}</span>
-              </label>
+                <span>{tr("Confidential document")} — administrators only</span>
+              </label> : <p>Staff uploads are standard documents. Ask an administrator to upload files requiring restricted access.</p>}
 
               <label className="document-form-field document-form-wide">
                 <span>{tr("Description")}</span>
