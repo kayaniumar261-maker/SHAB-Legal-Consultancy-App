@@ -870,6 +870,10 @@ export function CaseForm({
   const requiredTeamMissing =
     !formState.assigned_staff_id;
 
+  const [quickIntake, setQuickIntake] = useState(true);
+  const [referenceType, setReferenceType] = useState<'court_case_number' | 'police_case_number' | 'prosecution_number' | 'execution_number'>('court_case_number');
+  const referenceLabels = {court_case_number: 'Court Case Number', police_case_number: 'Police Case Number', prosecution_number: 'Prosecution Number', execution_number: 'Execution Number'};
+
   const [openSection, setOpenSection] =
     useState<string>('case-section-matter');
 
@@ -888,11 +892,54 @@ export function CaseForm({
     });
   };
 
+  if (!caseRecord && quickIntake) return (
+    <form className="case-form case-intake" onSubmit={handleSubmit}>
+      <section className="case-intake-card">
+        <h3>{tr('Case essentials')}</h3>
+        <p>{tr('Start with the basics. You can complete the full case record after saving.')}</p>
+        <fieldset disabled={loading} className="case-form-grid case-intake-fields">
+          <SelectField id="client_id" label={tr('Client')} value={formState.client_id} onChange={value => setField('client_id', value)} options={clientOptions.map(client => ({value: client.id, label: client.full_name}))} required />
+          <TextField id="case_type" label={tr('Case Type')} value={formState.case_type} onChange={value => setField('case_type', value)} placeholder={tr('e.g. Civil dispute')} required />
+          <TextField id="opponent_name" label={tr('Opponent Name')} value={formState.opponent_name} onChange={value => setField('opponent_name', value)} placeholder={tr('If known')} />
+          <SelectField id="assigned_staff_id" label={tr('Responsible Person')} value={formState.assigned_staff_id} onChange={value => setField('assigned_staff_id', value)} options={staffOptions.map(member => ({value: member.id, label: member.full_name}))} required />
+          <SelectField id="priority" label={tr('Priority')} value={formState.priority} onChange={value => setField('priority', value as CasePriority)} options={[{value:'low',label:tr('Low')},{value:'medium',label:tr('Normal')},{value:'high',label:tr('High')},{value:'urgent',label:tr('Urgent')}]} />
+          <TextAreaField id="description" label={tr('Brief Case Summary')} value={formState.description} onChange={value => setField('description', value)} placeholder={tr('What happened and what help does the client need?')} />
+        </fieldset>
+        <p className="case-intake-reference-note">{tr('Your internal reference is generated when the case is saved. A court number is optional until available.')}</p>
+      </section>
+      <details className="case-intake-card case-intake-optional">
+        <summary>{tr('Court or official reference (optional)')}</summary>
+        <fieldset disabled={loading} className="case-form-grid case-intake-fields">
+          <TextField id="court" label={tr('Court')} value={formState.court} onChange={value => setField('court', value)} placeholder={tr('If already filed')} />
+          <SelectField id="intake_reference_type" label={tr('Reference Type')} value={referenceType} onChange={value => setReferenceType(value as typeof referenceType)} options={[{value:'court_case_number',label:tr('Court Case Number')},{value:'police_case_number',label:tr('Police Case Number')},{value:'prosecution_number',label:tr('Prosecution Number')},{value:'execution_number',label:tr('Execution Number')}]} />
+          <TextField id={referenceType} label={tr(referenceLabels[referenceType])} value={formState[referenceType]} onChange={value => setField(referenceType, value)} placeholder={tr('If known')} />
+        </fieldset>
+      </details>
+      <details className="case-intake-card case-intake-optional">
+        <summary>{tr('Deadlines and confidentiality (optional)')}</summary>
+        <p>{tr('Record any known deadline now, especially a limitation date.')}</p>
+        <fieldset disabled={loading} className="case-form-grid case-intake-fields">
+          <TextField id="limitation_date" label={tr('Limitation Date')} type="date" value={formState.limitation_date} onChange={value => setField('limitation_date', value)} />
+          <TextField id="next_action_at" label={tr('Next Action Due')} type="datetime-local" value={formState.next_action_at} onChange={value => setField('next_action_at', value)} />
+          <SelectField id="confidentiality_level" label={tr('Confidentiality')} value={formState.confidentiality_level} onChange={value => setField('confidentiality_level', value as ConfidentialityLevel)} options={[{value:'internal',label:tr('Internal')},{value:'confidential',label:tr('Confidential')},{value:'highly_confidential',label:tr('Highly Confidential')}]} />
+        </fieldset>
+        <p>{tr('Case confidentiality is a classification label. Document access is controlled separately.')}</p>
+      </details>
+      {error && <div className="case-form-error" role="alert"><AlertTriangle size={18} /><span>{tr(error)}</span></div>}
+      <div className={isOnline ? 'case-form-draft-note' : 'case-form-draft-note offline'}>{isOnline ? tr('Draft is saved locally on this device until the matter is successfully saved.') : tr('Offline — draft is saved locally. Reconnect before saving this matter to SHAB.')}</div>
+      <div className="case-form-actions case-intake-actions">
+        <button type="button" className="secondary-action-button" disabled={loading} onClick={() => setQuickIntake(false)}>{tr('Full record (optional)')}</button>
+        <button type="submit" className="primary-action-button" disabled={loading || !isOnline}><Save size={18} />{loading ? tr('Saving…') : tr(submitLabel)}</button>
+      </div>
+    </form>
+  );
+
   return (
     <form
       className="case-form"
       onSubmit={handleSubmit}
     >
+      {!caseRecord && <button type="button" className="secondary-action-button" disabled={loading} onClick={() => setQuickIntake(true)}>{tr("Back to essentials")}</button>}
       <div className="case-form-navigation">
         <div className="case-form-navigation-heading">
           <div>

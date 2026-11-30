@@ -32,6 +32,7 @@ jobs:
       - run: node scripts/check-financial-history.mjs
       - run: node scripts/check-confidential-documents.mjs
       - run: npm run check:behavior
+      - run: node scripts/check-case-intake.mjs
       - uses: denoland/setup-deno@v2
         with:
           deno-version: 2.5.6

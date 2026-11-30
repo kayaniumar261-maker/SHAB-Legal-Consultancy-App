@@ -75,6 +75,7 @@ export function CaseFormPage() {
       } else {
         setError('Unable to save case.');
       }
+      throw submitError;
     } finally {
       setSaving(false);
     }

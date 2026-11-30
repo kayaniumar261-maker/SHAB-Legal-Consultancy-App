@@ -1,11 +1,9 @@
-Security and accounting controls release v2.5.6.
+Simpler case creation — v2.5.7.
 
-- Adds database-backed financial change history with before-and-after values, actor and UAE timestamps.
-- Private sales history remains restricted to its owner, including after deletion.
-- Firm finance history is available to administrators in Payments & Invoices.
-- Restricts confidential documents and their file access to active administrators. Staff uploads remain standard documents.
-- Includes isolated regression tests for audit access, tamper prevention and test-database restoration.
+- New cases start with client, case type, opponent, responsible person, priority and brief summary.
+- Court references and deadlines/confidentiality are optional expandable sections.
+- The complete record remains available when needed and for editing existing cases. Existing values and restored drafts are preserved.
+- Failed case saves retain the local draft.
+- English/Arabic labels and responsive layout are included.
 
-Initial snapshots mark when tracking began; historical edits before installation cannot be reconstructed. No balances, salaries or commission calculations are changed. Existing confidential documents are now hidden from staff. Previously issued signed URLs can remain valid until expiry (normally five minutes); downloaded copies cannot be recalled.
-
-Production backup recovery still requires verification of an actual backup and uploaded files. Automatic task email remains disabled pending sender setup; WhatsApp sharing remains manual.
+No database migration, financial calculation or access-policy changes. Includes the prior financial audit and administrator-only confidential document controls.
