@@ -13,13 +13,32 @@ const html=build(input);assert.ok(!html.includes('NEVER PRINT'));assert.ok(!html
 assert.ok(build({...input,agreement:{...agreement,installments:[],billing_model:'hourly',hourly_rate:750}}).includes('per hour'));
 assert.ok(build({...input,agreement:{...agreement,installments:[],billing_model:'success_fee',success_fee_percentage:10,success_fee_trigger:'On receipt of cleared recovery funds'}}).includes('On receipt of cleared recovery funds'));
 assert.ok(!build({...input,agreement:{...agreement,billing_model:'fixed',success_fee_percentage:10}}).includes('<strong>Success fee:'),'hidden success fee from a previous model is not printed');
+assert.ok(!html.includes('Document v'));assert.ok(!html.includes(' · Terms '));
+const panel=fs.readFileSync('src/components/agreements/AgreementDocuments.tsx','utf8');assert.ok(!panel.includes('Version history'));assert.ok(!panel.includes('File new version'));
 console.log('Agreement data checks passed: fee exclusion and reconciliation, hourly/success terms, dates, escaping, no addresses, offline letterhead and transparent cancellation terms.');
+// Opening the same current agreement must not create another stored document.
+const state={agreement:{...agreement,document_status:'generated',status:'active',agreement_document_id:'current'},html:'<meta name="shab-layout" content="single-agreement-2026">',uploads:0,filings:0};
+const serviceModule={exports:{}};
+const serviceCode=ts.transpileModule(fs.readFileSync('src/services/serviceAgreementDocumentService.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const serviceMocks={
+ './clientService':{getClientById:async()=>({full_name:'Example client'})},
+ './feeAgreementService':{getFeeAgreements:async()=>[state.agreement]},
+ './documentService':{getDocumentById:async()=>({id:'current',storage_bucket:'legal-documents',storage_path:'current.html'}),uploadDocument:async()=>{state.uploads++;return {id:'updated'};},deleteDocument:async()=>{}},
+ '../lib/supabase':{supabase:{storage:{from:()=>({download:async()=>({data:new Blob([state.html])})})},rpc:async()=>{state.filings++;return {error:null};}}},
+ './agreementTemplate':load('src/services/agreementTemplate.ts')
+};
+vm.runInNewContext(serviceCode,{module:serviceModule,exports:serviceModule.exports,require:k=>serviceMocks[k],File,Blob,Error,Number});
+const fileAgreement=()=>serviceModule.exports.generateAndFileServiceAgreement({agreement:state.agreement});
+assert.equal((await fileAgreement()).id,'current');assert.equal(state.uploads,0);assert.equal(state.filings,0);
+state.agreement.document_status='draft';assert.equal((await fileAgreement()).id,'updated');assert.equal(state.uploads,1);assert.equal(state.filings,1);
+state.agreement.document_status='signed';await assert.rejects(fileAgreement(),/locked/);
+console.log('Single agreement checks passed: unchanged file reuse, changed document replacement, signed protection and no visible version controls.');
 if(process.argv.includes('--data-only'))process.exit(0);
 const {chromium}=await import('playwright');const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox']});
 try{
  const page=await browser.newPage();
  async function check(document,minimum,exact){await page.setContent(document);await page.waitForFunction(()=>document.documentElement.dataset.ready==='true'||document.documentElement.dataset.error==='true');assert.equal(await page.locator('html').getAttribute('data-error'),null,'pagination must not fail');const pages=await page.locator('.page').count();assert.ok(pages>=minimum);if(exact)console.log('Standard page layout:',await page.locator('.content').evaluateAll(ns=>ns.map(n=>({height:n.clientHeight,used:n.scrollHeight,text:n.innerText.slice(0,90),end:n.innerText.slice(-120)}))));if(exact)assert.equal(pages,exact,'standard approved agreement stays on two pages');const bad=await page.locator('.content').evaluateAll(nodes=>nodes.filter(n=>n.scrollHeight>n.clientHeight+1).length);assert.equal(bad,0,'no clipped content');for(const signatures of await page.locator('.signatures').all()){const widths=await signatures.locator('.sign-line').evaluateAll(lines=>lines.map(l=>l.getBoundingClientRect().width));assert.ok(Math.abs(widths[0]-widths[1])<1,'equal signature line widths');}return pages;}
- await check(html,2,2);
+ await check(build({...input,client:{...input.client,name:'Example Client',email:'client@example.invalid'}}),2,2);
  fs.mkdirSync('test-results/agreements',{recursive:true});for(let i=0;i<2;i++)await page.locator('.page').nth(i).screenshot({path:`test-results/agreements/page-${i+1}.png`});const pdf=await page.pdf({path:'test-results/agreements/standard.pdf',format:'A4',printBackground:true,preferCSSPageSize:true});assert.ok(pdf.length>10000,'printable PDF produced');
  const long=build({...input,agreement:{...agreement,scope_items:Array.from({length:50},(_,i)=>`Scope item ${i+1}: `+'Detailed assessment of documents and legal correspondence. '.repeat(12))}});const count=await check(long,3);assert.ok(await page.locator('#pages').innerText().then(s=>s.includes('Scope item 50')),'last scope item preserved');
  await check(build({...input,agreement:{...agreement,scope_items:['Very long single scope: '+'Document analysis. '.repeat(900)]}}),3);

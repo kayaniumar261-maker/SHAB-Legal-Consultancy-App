@@ -3,13 +3,14 @@ begin;
 select set_config('request.jwt.claim.sub',(select user_id::text from public.app_user_access where access_role='administrator' and is_active order by user_id limit 1),true);
 set local role authenticated;
 do $$
-declare a public.fee_agreements%rowtype; c uuid; d uuid; signed_doc uuid; stage_id uuid; rejected boolean; v integer;
+declare a public.fee_agreements%rowtype; c uuid; d uuid; old_doc uuid; signed_doc uuid; stage_id uuid; rejected boolean; v integer;
 begin
  select id into c from public.clients order by id limit 1;
  insert into public.fee_agreements(client_id,title,billing_model,agreed_fee,vat_rate,service_category,scope_items,responsible_professional,complaints_contact,insurance_details)
  values(c,'Rollback agreement controls test','fixed',1000,0,'Legal Consultation','["Assessment and advice"]','Test professional','complaints@example.invalid','Test coverage') returning * into a;
  insert into public.documents(client_id,name,storage_path,mime_type,is_confidential) values(c,'rollback.html','test-only/agreement-controls.html','text/html;charset=utf-8',true) returning id into d;
  select * into a from public.shab_file_service_agreement(a.id,d,a.updated_at,0,'SHAB-SA-2026-02');
+ old_doc:=d;
  if a.agreement_document_version<>1 or a.document_status<>'generated' then raise exception 'Filing did not update the pointer.'; end if;
  select count(*) into v from public.service_agreement_versions where agreement_id=a.id and snapshot is not null;
  if v<>1 then raise exception 'Missing version snapshot.'; end if;
@@ -29,7 +30,9 @@ begin
  if not rejected then raise exception 'Stale terms could be marked signed.';end if;
  insert into public.documents(client_id,name,storage_path,mime_type,is_confidential) values(c,'rollback-v2.html','test-only/agreement-controls-v2.html','text/html',true) returning id into d;
  select * into a from public.shab_file_service_agreement(a.id,d,a.updated_at,1,'SHAB-SA-2026-02');
+ if not (select is_archived from public.documents where id=old_doc) or (select is_archived from public.documents where id=d) then raise exception 'Normal lists do not contain exactly the current agreement.';end if;
  update public.fee_agreements set document_status='signed',signed_document_id=signed_doc where id=a.id returning * into a;
+ if not (select is_archived from public.documents where id=d) or (select is_archived from public.documents where id=signed_doc) then raise exception 'Signed copy did not become the single current document.';end if;
  rejected:=false;begin update public.fee_agreements set agreed_fee=2000 where id=a.id;exception when others then rejected:=true;end;
  if not rejected then raise exception 'Signed fee could be edited.';end if;
  rejected:=false;begin update public.fee_agreements set document_status='draft',signed_document_id=null where id=a.id;exception when others then rejected:=true;end;

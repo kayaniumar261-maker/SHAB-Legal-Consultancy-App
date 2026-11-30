@@ -123,7 +123,7 @@ export async function getDocuments(
     .from('documents')
     .select(documentRelationsSelect, {
       count: 'exact',
-    });
+    }).eq('is_archived', false);
 
   if (clientId !== 'all') {
     query = query.eq('client_id', clientId);
@@ -218,6 +218,7 @@ export async function getRecentDocuments(
   const result = await supabase
     .from('documents')
     .select(documentRelationsSelect)
+    .eq('is_archived', false)
     .order('created_at', {
       ascending: false,
     })
@@ -236,6 +237,7 @@ export async function getDocumentsByCase(
     .from('documents')
     .select(documentRelationsSelect)
     .eq('case_id', caseId)
+    .eq('is_archived', false)
     .order('created_at', {
       ascending: false,
     });
@@ -253,6 +255,7 @@ export async function getDocumentsByClient(
     .from('documents')
     .select(documentRelationsSelect)
     .eq('client_id', clientId)
+    .eq('is_archived', false)
     .order('created_at', {
       ascending: false,
     });
@@ -548,7 +551,7 @@ export async function countDocuments(): Promise<number> {
     .select('id', {
       count: 'exact',
       head: true,
-    });
+    }).eq('is_archived', false);
 
   if (result.error) {
     throw new Error(result.error.message);
