@@ -702,3 +702,5 @@
   background: #fff7ed;
   color: #c2410c;
 }
+
+.case-intake{max-width:960px;margin-inline:auto}.case-intake-card{padding:22px;border:1px solid #e2ddd3;border-radius:14px;background:#fff}.case-intake-card h3{margin:0 0 8px;font-size:20px}.case-intake-card p{color:#64748b;line-height:1.6;font-size:13px}.case-intake-fields{padding:0;margin:18px 0 0;border:0;min-width:0}.case-intake-optional{margin-top:14px}.case-intake-optional summary{font-weight:700;cursor:pointer;padding:2px;line-height:1.5}.case-intake-reference-note{margin-bottom:0}.case-intake-actions{justify-content:space-between;flex-wrap:wrap;gap:12px}@media(max-width:640px){.case-intake-card{padding:16px}.case-intake-actions button{width:100%}}
