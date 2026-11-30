@@ -24,6 +24,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: node scripts/check-cloudflare-pages-deploy.mjs
       - run: npm run check:navigation
       - run: npm run check:realtime
