@@ -1,0 +1,50 @@
+/* Preserve the modal's flex/scroll chain through the disabled client fieldset. */
+.app-shell .client-form>fieldset{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
+.app-shell .client-form>fieldset>.client-form-grid{min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+.app-shell .client-form>fieldset>.validation-error{max-height:25dvh;overflow:auto;flex-shrink:0}
+.app-shell .client-form-actions,.app-shell .client-form-draft-note{flex-shrink:0}
+.app-shell .client-additional>.client-form-grid{overflow:visible;min-height:auto}
+.private-sales fieldset,.private-sales-table,.financial-history{min-width:0;max-width:100%}
+
+@media(max-width:680px){
+ .app-shell .page-content{padding-bottom:calc(112px + env(safe-area-inset-bottom));min-width:0}
+ .app-shell .hearings-container{padding:0;max-width:100%;min-width:0}
+ .app-shell .hearings-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .app-shell .hearings-kpi-card{min-height:78px;padding:12px}
+ .app-shell .hearings-kpi-card:last-child{grid-column:1 / -1}
+ .app-shell .hearings-card-list{padding:10px}
+ .app-shell .hearing-record-card{grid-template-columns:68px minmax(0,1fr);gap:10px;padding:12px;min-width:0}
+ .app-shell .hearing-record-card .hearing-record-date{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:104px;padding:10px 4px;align-self:start}
+ .app-shell .hearing-record-date>span,.app-shell .hearing-record-date>strong,.app-shell .hearing-record-date>small{display:block;width:100%;max-width:100%;text-align:center;white-space:normal;line-height:1.35;margin:0}
+ .app-shell .hearing-record-date>strong{font-size:26px}
+ .app-shell .hearing-record-date>small{font-size:10px;overflow-wrap:normal}
+ .app-shell .hearing-record-main{min-width:0;padding:0}
+ .app-shell .hearing-record-heading h3,.app-shell .hearing-record-heading p,.app-shell .hearing-internal-reference,.app-shell .hearing-record-meta strong{overflow-wrap:anywhere;word-break:normal}
+ .app-shell .hearing-record-tags{flex-wrap:wrap}
+ .app-shell .hearing-record-actions{display:grid;grid-column:1 / -1;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;padding:6px 0 0;gap:8px;min-width:0}
+ .app-shell .hearing-record-actions>button,.app-shell .hearing-more-actions>summary{width:100%;min-height:44px;height:auto;padding:10px 8px;justify-content:center;white-space:normal;font-size:13px;line-height:1.4}
+ .app-shell .hearing-more-actions{grid-column:1 / -1;min-width:0;width:100%}
+ .app-shell .hearing-actions-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+ .app-shell .hearing-actions-menu button{width:100%;min-height:44px;white-space:normal;justify-content:center}
+ .app-shell .hearings-filter-select,.app-shell .hearings-search input{min-height:44px;font-size:16px;min-width:0;max-width:100%}
+ .app-shell .page-content :where(input:not([type=checkbox]):not([type=radio]),select,textarea){min-width:0;max-width:100%;font-size:16px}
+ .app-shell .case-form-grid,.app-shell .case-intake-fields{grid-template-columns:minmax(0,1fr)}
+ .app-shell .case-form-field-wide{grid-column:1 / -1;min-width:0}
+ .app-shell .case-form-field :where(input,select,textarea){width:100%;min-width:0;min-height:44px;font-size:16px}
+ .app-shell .private-sales :where(input:not([type=checkbox]),select){width:100%;min-height:44px;font-size:16px}
+ .app-shell .private-sales-fields{grid-template-columns:minmax(0,1fr)}
+ .app-shell .private-sales-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .app-shell .private-sales-actions button{width:100%;min-height:44px}
+ .app-shell .private-sales-table{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+ .app-shell .private-sales-table th,.app-shell .private-sales-table td{min-width:100px}
+ .app-shell .client-modal-layer,.app-shell .task-modal-layer,.app-shell .hearing-modal-overlay{padding:8px!important;align-items:center!important;justify-content:center!important;inset:0!important;width:100%!important;height:100dvh!important}
+ .app-shell .client-modal,.app-shell .task-modal,.app-shell .hearing-modal{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 16px)!important;margin:0!important;min-width:0;border-radius:14px!important;padding-bottom:0!important}
+ .app-shell .client-form>fieldset{min-width:0!important}
+ .app-shell .client-form-grid,.app-shell .task-form-grid,.app-shell .hearing-form-grid,.app-shell .hearing-form-grid-three{grid-template-columns:minmax(0,1fr)!important}
+ .app-shell .task-modal-body{display:block!important;overflow-y:auto!important;overscroll-behavior:contain;min-height:0}
+ .app-shell .task-form-grid{overflow:visible!important;min-height:auto!important;flex:none!important}
+ .app-shell .client-modal :where(input:not([type=checkbox]),select,textarea),.app-shell .task-modal .task-form-field :where(input,select,textarea),.app-shell .hearing-modal :where(input,select,textarea){width:100%;min-width:0;max-width:100%;min-height:44px!important;font-size:16px!important}
+ .app-shell .client-modal-close,.app-shell .task-modal-close,.app-shell .hearing-modal-close{width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 44px!important}
+ .app-shell .client-form-actions,.app-shell .task-form-actions,.app-shell .hearing-form-footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;flex-shrink:0}
+ .app-shell .client-form-actions button,.app-shell .task-form-actions button,.app-shell .hearing-form-footer button{min-height:44px!important;white-space:normal;line-height:1.4}
+}

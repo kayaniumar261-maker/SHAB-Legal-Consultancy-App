@@ -36,6 +36,9 @@ jobs:
       - run: node scripts/check-workflow-upgrades.mjs
       - run: node scripts/check-workflow-forms.mjs
       - run: node scripts/check-hearing-register.mjs
+      - run: node scripts/check-mobile-layout.mjs
+        env:
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
       - uses: denoland/setup-deno@v2
         with:
           deno-version: 2.5.6
