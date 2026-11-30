@@ -41,7 +41,7 @@
  .app-shell .client-modal,.app-shell .task-modal,.app-shell .hearing-modal{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 16px)!important;margin:0!important;min-width:0;border-radius:14px!important;padding-bottom:0!important}
  .app-shell .client-form>fieldset{min-width:0!important}
  .app-shell .client-form-grid,.app-shell .task-form-grid,.app-shell .hearing-form-grid,.app-shell .hearing-form-grid-three{grid-template-columns:minmax(0,1fr)!important}
- .app-shell .task-modal-body{display:block!important;overflow-y:auto!important;overscroll-behavior:contain;min-height:0}
+ .app-shell .task-modal-body{padding:0!important;display:block!important;overflow-y:auto!important;overscroll-behavior:contain;min-height:0}
  .app-shell .task-form-grid{overflow:visible!important;min-height:auto!important;flex:none!important}
  .app-shell .client-modal :where(input:not([type=checkbox]),select,textarea),.app-shell .task-modal .task-form-field :where(input,select,textarea),.app-shell .hearing-modal :where(input,select,textarea){width:100%;min-width:0;max-width:100%;min-height:44px!important;font-size:16px!important}
  .app-shell .client-modal-close,.app-shell .task-modal-close,.app-shell .hearing-modal-close{width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 44px!important}
