@@ -39,6 +39,9 @@ jobs:
       - run: node scripts/check-mobile-layout.mjs
         env:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+      - run: node scripts/check-agreement-documents.mjs
+        env:
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
       - uses: denoland/setup-deno@v2
         with:
           deno-version: 2.5.6

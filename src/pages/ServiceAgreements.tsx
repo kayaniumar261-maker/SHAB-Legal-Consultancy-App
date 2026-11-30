@@ -1,60 +1,42 @@
 import { tr, getLocale, useLocale } from '../i18n/locale';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh';
-import { FilePlus2, ScrollText, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getServiceAgreementRegister, type ServiceAgreementRegisterRow } from '../services/feeAgreementService';
+import { getServiceAgreementRegister, summarizeFeeAgreement, type ServiceAgreementRegisterRow } from '../services/feeAgreementService';
+import { getCompanySettings, type CompanySettings } from '../services/companySettingsService';
+import { getClientOptions, type ClientOption } from '../services/caseService';
+import { getCaseOptions } from '../services/hearingService';
+import { AgreementModal, InstallmentModal } from '../components/cases/CaseBillingWorkspace';
+import { AgreementDocuments } from '../components/agreements/AgreementDocuments';
+import type { FeeInstallment } from '../types/feeAgreement';
 import './ServiceAgreements.css';
-
-export function ServiceAgreements() {
-  const interfaceLanguage = useLocale();
-  const [rows, setRows] = useState<ServiceAgreementRegisterRow[]>([]);
-  const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      setError(null); setLoading(true);
-      setRows(await getServiceAgreementRegister());
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to load agreements.');
-    } finally { setLoading(false); }
-  }, []);
-  useEffect(() => { void load(); }, [load]);
-  useRealtimeRefresh(['fee_agreements', 'fee_installments', 'clients', 'cases'], load);
-
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return rows;
-    return rows.filter((row) => [row.agreement_number, row.title, row.service_category, row.service_subcategory, row.client?.full_name, row.client?.company_name, row.case?.case_number, row.case?.matter_number]
-      .some((value) => value?.toLowerCase().includes(query)));
-  }, [rows, search, interfaceLanguage]);
-
-  const generated = rows.filter((row) => row.agreement_document_id).length;
-  const signed = rows.filter((row) => row.document_status === 'signed').length;
-
-  return <div className="service-agreements-page page-container">
-    <section className="service-agreements-heading">
-      <div><p className="page-eyebrow">{tr("Engagement management")}</p><h2>{tr("Service Agreements")}</h2><p>{tr("Prepare client engagement terms, track document status, and continue billing through the linked matter.")}</p></div>
-      <div className="service-agreements-actions"><Link className="secondary-action-button" to="/clients"><FilePlus2 size={17}/>{tr("New Client")}</Link><Link className="primary-action-button" to="/cases/new?agreement=1"><ScrollText size={17}/>{tr("New Matter & Agreement")}</Link></div>
-    </section>
-    <section className="service-agreement-stats"><div><span>{tr("Total agreements")}</span><strong>{rows.length}</strong></div><div><span>{tr("Documents generated")}</span><strong>{generated}</strong></div><div><span>{tr("Signed")}</span><strong>{signed}</strong></div></section>
-    <section className="service-agreement-register">
-      <div className="service-agreement-toolbar"><label><Search size={16}/><input dir="auto" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tr("Search client, matter or agreement")} /></label></div>
-      {error ? <div className="service-agreement-state error">{tr(error)}</div> : loading ? <div className="service-agreement-state">{tr("Loading agreements…")}</div> : filtered.length === 0 ? <div className="service-agreement-state">{tr("No service agreements found. Create a client and matter, then open Agreement & Billing.")}</div> :
-      <div className="service-agreement-table-wrap"><table><thead><tr><th>{tr("Agreement")}</th><th>{tr("Client")}</th><th>{tr("Service")}</th><th>{tr("Matter")}</th><th>{tr("Fees")}</th><th>{tr("Document")}</th></tr></thead><tbody>{filtered.map((row) => <tr key={row.id}>
-        <td><strong>{row.agreement_number}</strong><span>{row.title}</span></td>
-        <td><Link to={`/clients/${row.client_id}`}>{row.client?.company_name || row.client?.full_name || tr("Client")}</Link></td>
-        <td><strong>{row.service_category || tr("Not set")}</strong><span>{row.service_subcategory || '—'}</span></td>
-        <td>{row.case_id ? <Link to={`/cases/${row.case_id}`}>{row.case?.matter_number || row.case?.case_number || row.case?.case_type || tr("Open matter")}</Link> : <span>{tr("Client-level")}</span>}</td>
-        <td><strong>{money(Number(row.agreed_fee), row.currency)}</strong><span>{row.installments.length}{" "}{tr("fee stage")}{row.installments.length === 1 ? '' : 's'}</span></td>
-        <td><span className={`agreement-document-status ${row.document_status}`}>{row.document_status}</span>{row.agreement_document_version > 0 && <small>v{row.agreement_document_version}</small>}</td>
-      </tr>)}</tbody></table></div>}
-    </section>
-  </div>;
+export function ServiceAgreements(){
+ useLocale();const [rows,setRows]=useState<ServiceAgreementRegisterRow[]>([]),[search,setSearch]=useState(''),[status,setStatus]=useState('all'),[category,setCategory]=useState('all'),[loading,setLoading]=useState(true),[error,setError]=useState('');
+ const [selectedId,setSelectedId]=useState(''),[tab,setTab]=useState('Overview'),[settings,setSettings]=useState<CompanySettings|null>(null);
+ const [newOpen,setNewOpen]=useState(false),[clientId,setClientId]=useState(''),[caseId,setCaseId]=useState(''),[clientSearch,setClientSearch]=useState(''),[clients,setClients]=useState<ClientOption[]>([]),[cases,setCases]=useState<Awaited<ReturnType<typeof getCaseOptions>>>([]),[formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState(false),[stageForm,setStageForm]=useState(false),[stage,setStage]=useState<FeeInstallment|undefined>();
+ const load=useCallback(async()=>{try{setError('');setLoading(true);setRows(await getServiceAgreementRegister());}catch(e){setError(e instanceof Error?e.message:'Unable to load agreements.');}finally{setLoading(false);}},[]);
+ useEffect(()=>{void load();getCompanySettings().then(setSettings).catch(e=>setError(e.message));},[load]);
+ useRealtimeRefresh(['fee_agreements','fee_installments','clients','cases','documents'],load);
+ const filtered=useMemo(()=>rows.filter(r=>(status==='all'||r.document_status===status)&&(category==='all'||r.service_category===category)&&[r.agreement_number,r.title,r.service_category,r.service_subcategory,r.client?.full_name,r.client?.company_name,r.case?.case_number,r.case?.matter_number].some(v=>v?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))),[rows,search,status,category]);
+ const selected=rows.find(r=>r.id===selectedId);const summary=selected?summarizeFeeAgreement(selected):null;const locked=selected?.document_status==='signed'||!['draft','active'].includes(selected?.status||'');
+ async function startNew(){try{setError('');setNewOpen(true);setClientId('');setCaseId('');setClientSearch('');const [c,m]=await Promise.all([getClientOptions(),getCaseOptions()]);setClients(c);setCases(m);}catch(e){setError(e instanceof Error?e.message:'Unable to load clients.');}}
+ const saved=async()=>{setFormOpen(false);setEditing(false);setNewOpen(false);await load();};
+ return <div className="service-agreements-page page-container">
+ <section className="service-agreements-heading"><div><p className="page-eyebrow">{tr('Engagement management')}</p><h2>{tr('Service Agreements')}</h2><p>{tr('Manage scope, fees, documents and signing from one place.')}</p></div><div className="service-agreements-actions"><Link className="secondary-action-button" to="/clients">{tr('New Client')}</Link><button className="primary-action-button" onClick={()=>void startNew()}>{tr('New Agreement')}</button></div></section>
+ <section className="service-agreement-stats"><div><span>{tr('Total agreements')}</span><strong>{rows.length}</strong></div><div><span>{tr('Documents generated')}</span><strong>{rows.filter(r=>r.agreement_document_id).length}</strong></div><div><span>{tr('Signed')}</span><strong>{rows.filter(r=>r.document_status==='signed').length}</strong></div></section>
+ {error&&<p role="alert" className="service-agreement-state error">{tr(error)}</p>}
+ <section className="service-agreement-register"><div className="service-agreement-toolbar"><input aria-label={tr('Search agreements')} dir="auto" value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr('Search client, matter or agreement')}/><select aria-label={tr('Document status')} value={status} onChange={e=>setStatus(e.target.value)}><option value="all">{tr('All document statuses')}</option>{['draft','generated','sent','signed','superseded','cancelled'].map(s=><option key={s}>{s}</option>)}</select><select aria-label={tr('Service category')} value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{tr('All services')}</option>{[...new Set(rows.map(r=>r.service_category).filter(Boolean))].map(s=><option key={s} value={s!}>{s}</option>)}</select><button onClick={()=>void load()}>{tr('Refresh')}</button></div>
+ {loading?<p className="service-agreement-state">{tr('Loading agreements…')}</p>:!filtered.length?<p className="service-agreement-state">{tr('No matching agreements. Choose New Agreement to start with an existing client; linking a case is optional.')}</p>:<div className="agreement-cards">{filtered.map(r=><article key={r.id}><div><strong>{r.client?.company_name||r.client?.full_name}</strong><p>{r.agreement_number} · {r.title}</p><small>{r.service_category} · {r.case?.case_number&&!r.case.case_number.startsWith('PENDING-')?r.case.case_number:tr('Client-level / internal matter')}</small></div><div><span className={`agreement-document-status ${r.document_status}`}>{tr(r.document_status)}</span><p>{money(Number(r.agreed_fee),r.currency)} {tr('excl. VAT')}</p></div><button onClick={()=>{setSelectedId(r.id);setTab('Overview');}}>{tr('Open agreement')}</button></article>)}</div>}</section>
+ {selected&&<section className="agreement-workspace"><header><div><p>{selected.agreement_number}</p><h3>{selected.client?.company_name||selected.client?.full_name} · {selected.title}</h3></div><button onClick={()=>setSelectedId('')}>{tr('Close')}</button></header><nav aria-label={tr('Agreement sections')}>{['Overview','Scope','Fees','Documents'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{tr(t)}</button>)}</nav>
+ {tab==='Overview'&&<div className="agreement-overview"><p>{tr('Agreement status')}: {tr(selected.status)} · {tr('Document status')}: {tr(selected.document_status)}</p><p>{tr('Billing model')}: {tr(selected.billing_model)} · {tr('Agreement date')}: {selected.agreement_date}</p><p>{tr('Responsible professional')}: {selected.responsible_professional||tr('Not entered')}</p><p>{tr('Terms version')}: {selected.standard_terms_version}</p><Link to={`/clients/${selected.client_id}`}>{tr('Open client')}</Link>{selected.case_id&&<> · <Link to={`/cases/${selected.case_id}`}>{tr('Open matter and live ledger')}</Link></>}<p>{tr('An agreement is a draft until its document is filed and its signing status is recorded.')}</p>{!locked&&<button onClick={()=>setEditing(true)}>{tr('Edit details')}</button>}{locked&&<p>{tr('Signed or closed engagement. Use New Agreement for an amendment; reference this agreement number.')}</p>}</div>}
+ {tab==='Scope'&&<div className="agreement-overview"><h4>{tr('Scope of services')}</h4><ul>{selected.scope_items.map((s,i)=><li key={i} dir="auto">{s}</li>)}</ul><p>{tr('Excluded services')}: {selected.scope_exclusions||tr('Not specified')}</p>{!locked&&<button onClick={()=>setEditing(true)}>{tr('Edit scope and terms')}</button>}</div>}
+ {tab==='Fees'&&summary&&<div className="agreement-overview"><div className="service-agreement-stats"><div><span>{tr('Agreed fee excluding VAT')}</span><strong>{money(summary.agreedFee,selected.currency)}</strong></div><div><span>{tr('Active schedule including VAT')}</span><strong>{money(summary.plannedTotal,selected.currency)}</strong></div><div><span>{tr('Unallocated fee excluding VAT')}</span><strong>{money(summary.unplannedBalance,selected.currency)}</strong></div></div><p>{tr('Stage status is not a receipt. Use the linked live ledger for collections, credits and outstanding balances.')}</p>{selected.installments.map(i=><article className="agreement-stage" key={i.id}><div><strong>{i.title}</strong><p>{i.milestone||i.description} · {i.due_date||tr('No due date')}</p></div><div>{money(Number(i.total_amount),selected.currency)} · {tr(i.status)}</div>{!locked&&i.status==='planned'&&<button onClick={()=>{setStage(i);setStageForm(true);}}>{tr('Edit stage')}</button>}</article>)}{!locked&&<button onClick={()=>{setStage(undefined);setStageForm(true);}}>{tr('Add fee stage')}</button>}</div>}
+ {tab==='Documents'&&<AgreementDocuments agreement={selected} caseReference={selected.case?.case_number?.startsWith('PENDING-')?null:selected.case?.case_number} onChanged={load}/>}
+ </section>}
+ {newOpen&&!formOpen&&<div className="fee-modal-overlay" role="dialog" aria-modal="true" aria-label={tr('New Agreement')}><form className="fee-modal" onSubmit={e=>{e.preventDefault();if(clientId)setFormOpen(true);}}><header><h3>{tr('Choose client and optional case')}</h3><button type="button" onClick={()=>setNewOpen(false)}>{tr('Close')}</button></header><div className="fee-form-grid"><label className="fee-field fee-field-wide">{tr('Find client')}<input autoFocus value={clientSearch} onChange={e=>setClientSearch(e.target.value)}/><select required value={clientId} onChange={e=>{setClientId(e.target.value);setCaseId('');}}><option value="">{tr('Select client')}</option>{clients.filter(c=>c.id===clientId||c.full_name.toLocaleLowerCase().includes(clientSearch.toLocaleLowerCase())).map(c=><option key={c.id} value={c.id}>{c.full_name}</option>)}</select></label><label className="fee-field fee-field-wide">{tr('Linked case (optional)')}<select value={caseId} onChange={e=>setCaseId(e.target.value)}><option value="">{tr('Client-level agreement — no case required')}</option>{cases.filter(c=>c.client_id===clientId).map(c=><option key={c.id} value={c.id}>{c.case_number?.startsWith('PENDING-')?tr('Internal matter'):c.case_number} · {c.client_name}</option>)}</select></label></div><footer><button type="button" onClick={()=>setNewOpen(false)}>{tr('Cancel')}</button><button type="submit" disabled={!clientId}>{tr('Continue')}</button></footer></form></div>}
+ {formOpen&&<AgreementModal caseId={caseId||null} clientId={clientId} vatEnabled={Boolean(settings?.vat_registered)} defaultVatRate={Number(settings?.default_vat_rate||0)} onClose={()=>setFormOpen(false)} onSaved={saved}/>}
+ {editing&&selected&&<AgreementModal caseId={selected.case_id} clientId={selected.client_id} agreement={selected} vatEnabled={Boolean(settings?.vat_registered)} defaultVatRate={Number(settings?.default_vat_rate||0)} onClose={()=>setEditing(false)} onSaved={saved}/>}
+ {stageForm&&selected&&<InstallmentModal agreement={selected} installment={stage} vatEnabled={Boolean(settings?.vat_registered)} defaultVatRate={Number(settings?.default_vat_rate||0)} onClose={()=>setStageForm(false)} onSaved={async()=>{setStageForm(false);await load();}}/>}
+ </div>;
 }
-
-function money(amount: number, currency: string) {
-  return new Intl.NumberFormat(getLocale("en-AE"), { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount);
-}
+function money(n:number,currency:string){return new Intl.NumberFormat(getLocale('en-AE'),{style:'currency',currency}).format(n);}
