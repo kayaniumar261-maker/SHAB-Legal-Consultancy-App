@@ -13,16 +13,17 @@ export function AgreementDocuments({agreement:a,caseReference,onChanged}:{agreem
  useEffect(()=>()=>{if(preview?.url)URL.revokeObjectURL(preview.url);},[preview]);
  async function action(fn:()=>Promise<void>){try{setBusy(true);setError('');await fn();}catch(e){setError(e instanceof Error?e.message:'Unable to complete the action.');}finally{setBusy(false);}}
  async function open(id:string,title:string){const {doc,blob}=await readAgreementFile(id);if(doc.mime_type?.startsWith('text/html'))setPreview({html:await blob.text(),title});else setPreview({url:URL.createObjectURL(blob),title});}
- async function updateStatus(data:Record<string,unknown>){const result=await supabase.from('fee_agreements').update(data).eq('id',a.id).eq('updated_at',a.updated_at).select('id').single();if(result.error)throw Error('The agreement changed. Reload before recording its status.');await onChanged();}
+ async function updateStatus(data:Record<string,unknown>){const result=await supabase.from('fee_agreements').update(data).eq('id',a.id).eq('updated_at',a.updated_at).select('id').single();if(result.error)throw Error(result.error.code==='PGRST116'?'The agreement changed. Reload before recording its status.':result.error.message);await onChanged();}
  async function attachSigned(file:File){
   if(file.size>25*1024*1024||!file.name.toLowerCase().endsWith('.pdf')||await file.slice(0,5).text()!=='%PDF-')throw Error('Choose a signed PDF of 25 MB or less.');
-  if(!window.confirm(tr('Confirm this PDF is the signed copy of the current agreement. Signing locks the terms and fee stages; amendments require a new agreement.')))return;
+  if(!window.confirm(tr(a.auto_invoice_on_sign ? 'Confirm this is the signed current agreement. Its terms will be locked and an unpaid invoice will be created for each payment instalment. No email is sent automatically.' : 'Confirm this PDF is the signed copy of the current agreement. Signing locks the terms and fee stages; amendments require a new agreement.')))return;
   const doc=await uploadDocument({file,name:`${a.agreement_number}-Signed.pdf`,document_type:'Signed Service Agreement',client_id:a.client_id,case_id:a.case_id,is_confidential:true,description:`Signed copy supplied by administrator · ${a.agreement_number}`});
   try{await updateStatus({signed_document_id:doc.id,document_status:'signed',status:'active',signed_at:new Date().toISOString()});}catch(e){throw Error(`${e instanceof Error?e.message:'Status not saved.'} The uploaded PDF remains in Documents for review.`);}
  }
  const printScript=`<script>addEventListener('message',async event=>{if(event.source!==parent||event.data!=='shab-print-agreement')return;await document.fonts.ready;for(let i=0;i<100&&!document.documentElement.dataset.ready;i++)await new Promise(r=>setTimeout(r,30));if(document.documentElement.dataset.error)return;window.print();});</script>`;
  return <section className="agreement-documents" aria-label={tr('Agreement documents')}>
   <div className="agreement-doc-heading"><div><h4>{tr('Documents and signing')}</h4><p>{tr('Signed copies are recorded manually; this is not verified electronic signing.')}</p></div><span className="agreement-document-status">{tr(a.document_status)}</span></div>
+  {a.auto_invoice_on_sign && <p>{tr(locked ? 'Instalment invoices have been created in the client account. They remain unpaid until receipts are recorded.' : 'Recording the signed PDF automatically creates the instalment invoices with their agreed due dates.')} {locked && <a href="/payments">{tr('View invoices')}</a>}</p>}
   {error&&<p role="alert" className="fee-message error">{tr(error)}</p>}
   {a.document_status==='draft'&&a.agreement_document_id&&<p>{tr('The agreement details changed. Open the agreement to update its document before signing.')}</p>}
   {locked&&<p className="fee-message">{tr('Signed terms and fee stages are locked. Create a separate amendment agreement for changes.')}</p>}

@@ -33,6 +33,7 @@ export type FeeInstallmentStatus =
 export interface FeeAgreement {
   id: string;
   agreement_number: string;
+  auto_invoice_on_sign?: boolean;
   client_id: string;
   case_id: string | null;
   title: string;

@@ -17,6 +17,7 @@ import {
 import {
   changeFeeInstallmentStatus,
   createFeeAgreement,
+  saveAgreementWithPayments,
   createFeeInstallment,
   generateInvoiceFromInstallment,
   getFeeAgreements,
@@ -224,7 +225,7 @@ export function CaseBillingWorkspace({
           <div className="fee-empty">
             <CircleDollarSign size={30} />
             <strong>{tr("No fee agreement recorded")}</strong>
-            <span>{tr("Create the engagement terms, then plan installments or milestones.")}</span>
+            <span>{tr("Enter the engagement terms and payment instalments together.")}</span>
           </div>
         ) : (
           <>
@@ -372,6 +373,12 @@ export function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaul
     success_fee_trigger: agreement?.success_fee_trigger ?? '', scope_exclusions: agreement?.scope_exclusions ?? '',
     responsible_professional: agreement?.responsible_professional ?? '', complaints_contact: agreement?.complaints_contact ?? 'info@shabadvocates.com', insurance_details: agreement?.insurance_details ?? '',
   });
+  const [newId] = useState(() => crypto.randomUUID());
+  const scheduleLocked = Boolean(agreement?.installments.some(i => !['planned', 'ready'].includes(i.status) || i.invoice_id));
+  const simplePayments = ['fixed', 'installments', 'retainer', 'mixed'].includes(form.billing_model) && !scheduleLocked;
+  const [payments, setPayments] = useState(() => agreement?.installments.length ? agreement.installments.map(i => ({amount: String(i.planned_subtotal), due_date: i.due_date ?? '', description: i.milestone || i.description || ''})) : [{amount: '', due_date: today(), description: ''}, {amount: '', due_date: '', description: ''}]);
+  const scheduled = payments.reduce((sum, p) => sum + Math.round(Number(p.amount || 0) * 100), 0) / 100;
+  const paymentChange = (index: number, key: 'amount' | 'due_date' | 'description', value: string) => setPayments(rows => rows.map((row, i) => i === index ? {...row, [key]: value} : row));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -397,7 +404,8 @@ export function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaul
       payment_terms_days: Number(form.payment_terms_days), client_signatory_name: form.client_signatory_name.trim() || null,
       client_signatory_title: form.client_signatory_title.trim() || null,
     };
-    try { setSaving(true); setError(null); if (agreement) { const { client_id, case_id, status, ...update } = payload; void client_id; void case_id; void status; await updateFeeAgreement(agreement.id, update); } else { await createFeeAgreement(payload); } await onSaved(); }
+    if (simplePayments && (payments.some(p => !p.due_date || !(Number(p.amount) > 0) || !Number.isFinite(Number(p.amount))) || Math.abs(scheduled - Number(form.agreed_fee)) > 0.009)) { setError('Enter an amount and due date for each instalment. The instalments must total the agreed fee before VAT.'); return; }
+    try { setSaving(true); setError(null); if (simplePayments) { await saveAgreementWithPayments(agreement?.id ?? newId, payload, payments.map(p => ({amount: Number(p.amount), due_date: p.due_date, description: p.description.trim() || 'Payment towards the professional services described in this agreement'})), agreement?.updated_at ?? null); } else if (agreement) { const { client_id, case_id, status, ...update } = payload; void client_id; void case_id; void status; await updateFeeAgreement(agreement.id, update); } else { await createFeeAgreement(payload); } await onSaved(); }
     catch (saveError) { setError(saveError instanceof Error ? saveError.message : 'Unable to create agreement.'); }
     finally { setSaving(false); }
   }
@@ -411,6 +419,20 @@ export function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaul
     <label className="fee-field">{tr("Agreement date")}<input dir="ltr" type="date" value={form.agreement_date} onChange={(e) => setForm({ ...form, agreement_date: e.target.value })} required /></label>
     <label className="fee-field">{tr("Agreed fee")}<input dir="ltr" type="number" min="0" step="0.01" value={form.agreed_fee} onChange={(e) => setForm({ ...form, agreed_fee: e.target.value })} required /></label>
     <label className="fee-field">{tr("VAT rate %")}<input dir="ltr" type="number" min="0" max="100" step="0.01" value={form.vat_rate} onChange={(e) => setForm({ ...form, vat_rate: e.target.value })} required disabled={!vatEnabled} />{!vatEnabled && <small className="fee-vat-note">{tr("Locked at 0% until FTA registration is active.")}</small>}</label>
+    {simplePayments && <section className="fee-field-wide agreement-payment-editor" aria-label={tr('Payment instalments')}>
+      <h4>{tr('Payment instalments')}</h4><p>{tr('Enter amounts before VAT and the agreed due dates. Uploading the signed agreement creates one unpaid invoice per instalment. No email is sent automatically.')}</p>
+      {form.billing_model === 'mixed' && <p>{tr('Only the fixed agreed fee is scheduled here. Success fees are invoiced separately when their agreed trigger is met.')}</p>}
+      {payments.map((p, i) => <div className="agreement-payment-row" key={i}>
+        <strong>{tr('Instalment')} {i + 1}</strong>
+        <label className="fee-field">{tr('Amount before VAT')} ({form.currency})<input type="number" min="0.01" step="0.01" required value={p.amount} onChange={e => paymentChange(i, 'amount', e.target.value)} /></label>
+        <label className="fee-field">{tr('Due date')}<input type="date" required value={p.due_date} onChange={e => paymentChange(i, 'due_date', e.target.value)} /></label>
+        <label className="fee-field">{tr('Payment description (optional)')}<input dir="auto" value={p.description} onChange={e => paymentChange(i, 'description', e.target.value)} /></label>
+        <button type="button" className="fee-secondary-button" disabled={payments.length === 1 || saving} onClick={() => setPayments(rows => rows.filter((_, n) => n !== i))}>{tr('Remove')}</button>
+      </div>)}
+      <button type="button" className="fee-secondary-button" disabled={saving || payments.length >= 24} onClick={() => setPayments(rows => [...rows, {amount: '', due_date: '', description: ''}])}>{tr('Add another instalment')}</button>
+      <p aria-live="polite"><strong>{tr('Scheduled')}: {form.currency} {scheduled.toFixed(2)}</strong> · {tr('Remaining')}: {form.currency} {(Number(form.agreed_fee || 0) - scheduled).toFixed(2)} · {tr('Including VAT')}: {form.currency} {payments.reduce((sum,p)=>sum+Math.round(Number(p.amount||0)*(1+Number(form.vat_rate||0)/100)*100)/100,0).toFixed(2)}</p>
+    </section>}
+    {scheduleLocked && <p className="fee-field-wide">{tr('This schedule already has billing history. Use the existing instalment controls; issued invoices are preserved.')}</p>}
     <label className="fee-field">{tr("Currency")}<input dir="auto" maxLength={3} value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} required /></label>
     <label className="fee-field">{tr("Valid from")}<input dir="ltr" type="date" value={form.valid_from} onChange={(e) => setForm({ ...form, valid_from: e.target.value })} /></label>
     <label className="fee-field">{tr("Valid until")}<input dir="ltr" type="date" value={form.valid_until} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} /></label>

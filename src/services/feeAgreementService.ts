@@ -96,7 +96,7 @@ export async function updateFeeAgreement(
   return unwrap(
     await supabase
       .from('fee_agreements')
-      .update(data)
+      .update({...data, ...(['hourly', 'milestones', 'success_fee'].includes(data.billing_model ?? '') ? {auto_invoice_on_sign: false} : {})})
       .eq('id', id)
       .select()
       .single(),
@@ -247,4 +247,9 @@ function sum(values: Array<number | string | null | undefined>): number {
     (total, value) => total + Number(value ?? 0),
     0,
   );
+}
+
+export type AgreementPaymentInput = { amount: number; due_date: string; description: string };
+export async function saveAgreementWithPayments(id: string, data: FeeAgreementInsert, payments: AgreementPaymentInput[], expectedUpdatedAt: string | null): Promise<FeeAgreement> {
+  return unwrap(await supabase.rpc('shab_save_agreement_payments', {p_id: id, p_data: data, p_payments: payments, p_expected_updated_at: expectedUpdatedAt})) as FeeAgreement;
 }
