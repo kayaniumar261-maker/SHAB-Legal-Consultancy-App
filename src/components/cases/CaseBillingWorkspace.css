@@ -626,3 +626,5 @@ grid-template-columns:1fr;
   background: #f1f5f9;
   color: #64748b;
 }
+
+.agreement-payment-editor{border:1px solid var(--border-color,#ddd);border-radius:12px;padding:16px;min-width:0}.agreement-payment-editor h4{margin:0 0 8px}.agreement-payment-editor p{font-size:13px;line-height:1.5}.agreement-payment-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--bg-secondary,#f7f8fa);padding:12px;border-radius:8px;margin:12px 0}.agreement-payment-row>strong{grid-column:1/-1}.agreement-payment-row input{min-width:0;width:100%}.agreement-payment-row button{min-height:44px;align-self:end}@media(max-width:540px){.agreement-payment-row{grid-template-columns:1fr}.agreement-payment-editor{padding:12px}}
