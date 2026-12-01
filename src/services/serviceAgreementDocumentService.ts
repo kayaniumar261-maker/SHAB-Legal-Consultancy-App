@@ -17,7 +17,7 @@ export async function generateAndFileServiceAgreement({agreement,caseReference}:
  if(fresh.document_status==='signed'||!['draft','active'].includes(fresh.status))throw Error('This agreement is locked. Create an amendment.');
  if(fresh.agreement_document_id && ['generated','sent'].includes(fresh.document_status)){
   const existing=await readAgreementFile(fresh.agreement_document_id);
-  if((await existing.blob.text()).includes('name="shab-layout" content="instalment-agreement-2026"'))return existing.doc;
+  if((await existing.blob.text()).includes('name="shab-layout" content="client-acknowledgement-2026"'))return existing.doc;
  }
  const errors=agreementReadiness(fresh);if(errors.length)throw Error(errors.join(' '));
  const html=await prepareServiceAgreement(fresh,caseReference);

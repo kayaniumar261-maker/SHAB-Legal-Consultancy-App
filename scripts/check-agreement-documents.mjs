@@ -6,7 +6,8 @@ const agreement={id:'a',client_id:'c',case_id:null,title:'Legal consultation',se
 const input={agreement,client:{name:'Client <script>alert(1)</script>',contactName:null,email:'client@example.invalid',phone:'+971500000000',address:'NEVER PRINT CLIENT ADDRESS'},company:{name:'OLD FIRM NAME',address:'NEVER PRINT OFFICE ADDRESS',email:'old@example.invalid',phone:null}};
 assert.equal(billableStages(agreement).length,2);assert.equal(ready(agreement).length,0);
 assert.ok(ready({...agreement,agreed_fee:2000}).some(s=>s.includes('match')));
-assert.ok(ready({...agreement,insurance_details:null}).some(s=>s.includes('insurance')));
+assert.equal(ready({...agreement,insurance_details:null,complaints_contact:null}).length,0);
+assert.ok(!build(input).includes('Complaints contact:'));assert.ok(!build(input).includes('Professional insurance:'));assert.ok(build(input).includes('Client Acknowledgement'));
 assert.ok(ready({...agreement,billing_model:'hourly',hourly_rate:null}).some(s=>s.includes('hourly')));
 assert.ok(ready({...agreement,billing_model:'success_fee',success_fee_percentage:10,success_fee_trigger:null}).some(s=>s.includes('trigger')));
 const html=build(input);assert.ok(!html.includes('NEVER PRINT'));assert.ok(!html.includes('OLD FIRM'));assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));assert.ok(!html.includes('Instalment 3'));assert.ok(!html.includes('Instalment 4'));assert.ok(html.includes('10 December 2026'));assert.ok(html.includes('www.shabadvocates.com'));assert.ok(html.includes('info@shabadvocates.com'));assert.ok(html.includes('unearned advance'));assert.ok(!html.includes('non-refundable once'));assert.ok(!html.includes('overflow:hidden'));assert.ok(!html.includes('http://'));assert.ok(html.includes('data:image/png;base64,'));
@@ -17,7 +18,7 @@ assert.ok(!html.includes('Document v'));assert.ok(!html.includes(' · Terms '));
 const panel=fs.readFileSync('src/components/agreements/AgreementDocuments.tsx','utf8');assert.ok(!panel.includes('Version history'));assert.ok(!panel.includes('File new version'));
 console.log('Agreement data checks passed: fee exclusion and reconciliation, hourly/success terms, dates, escaping, no addresses, offline letterhead and transparent cancellation terms.');
 // Opening the same current agreement must not create another stored document.
-const state={agreement:{...agreement,document_status:'generated',status:'active',agreement_document_id:'current'},html:'<meta name="shab-layout" content="instalment-agreement-2026">',uploads:0,filings:0};
+const state={agreement:{...agreement,document_status:'generated',status:'active',agreement_document_id:'current'},html:'<meta name="shab-layout" content="client-acknowledgement-2026">',uploads:0,filings:0};
 const serviceModule={exports:{}};
 const serviceCode=ts.transpileModule(fs.readFileSync('src/services/serviceAgreementDocumentService.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 const serviceMocks={
