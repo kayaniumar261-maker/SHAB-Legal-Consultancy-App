@@ -2018,5 +2018,11 @@
   "Overview": "نظرة عامة",
   "Scope": "نطاق الخدمات",
   "Details changed since the last filing. The existing file remains an earlier version; generate a new version before signing.": "تغيرت التفاصيل منذ آخر حفظ. يبقى المستند الحالي إصدارًا سابقًا؛ أنشئ إصدارًا جديدًا قبل التوقيع.",
-  "Download signed PDF": "تنزيل PDF الموقع"
+  "Download signed PDF": "تنزيل PDF الموقع",
+  "Open agreement PDF": "فتح ملف الاتفاقية PDF",
+  "Update agreement": "تحديث الاتفاقية",
+  "The agreement details changed. Open the agreement to update its document before signing.": "تغيرت تفاصيل الاتفاقية. افتح الاتفاقية لتحديث مستندها قبل التوقيع.",
+  "Confirm this PDF is the signed copy of the current agreement. Signing locks the terms and fee stages; amendments require a new agreement.": "أكد أن ملف PDF هو النسخة الموقعة من الاتفاقية الحالية. يؤدي التوقيع إلى قفل الشروط ومراحل الأتعاب؛ وتتطلب التعديلات اتفاقية جديدة.",
+  "Confirm you have sent the current agreement to the client. This records its status and does not send an email.": "أكد أنك أرسلت الاتفاقية الحالية إلى العميل. يسجل هذا الإجراء الحالة ولا يرسل بريداً إلكترونياً.",
+  "Draft preview only. Complete the required details and open the agreement again before sending or signing.": "معاينة مسودة فقط. أكمل التفاصيل المطلوبة ثم افتح الاتفاقية مجدداً قبل الإرسال أو التوقيع."
 }

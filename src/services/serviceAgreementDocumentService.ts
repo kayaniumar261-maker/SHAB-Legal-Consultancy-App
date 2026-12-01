@@ -15,10 +15,14 @@ export async function generateAndFileServiceAgreement({agreement,caseReference}:
  const fresh=(await getFeeAgreements({clientId:agreement.client_id})).find(a=>a.id===agreement.id);
  if(!fresh)throw Error('Agreement no longer exists.');
  if(fresh.document_status==='signed'||!['draft','active'].includes(fresh.status))throw Error('This agreement is locked. Create an amendment.');
+ if(fresh.agreement_document_id && ['generated','sent'].includes(fresh.document_status)){
+  const existing=await readAgreementFile(fresh.agreement_document_id);
+  if((await existing.blob.text()).includes('name="shab-layout" content="single-agreement-2026"'))return existing.doc;
+ }
  const errors=agreementReadiness(fresh);if(errors.length)throw Error(errors.join(' '));
  const html=await prepareServiceAgreement(fresh,caseReference);
- const filename=`${fresh.agreement_number}-Service-Agreement-v${Number(fresh.agreement_document_version||0)+1}.html`;
- const document=await uploadDocument({file:new File([html],filename,{type:'text/html;charset=utf-8'}),name:filename,document_type:'Service Agreement',case_id:fresh.case_id,client_id:fresh.client_id,is_confidential:true,description:`${fresh.agreement_number} · Terms ${AGREEMENT_TERMS_VERSION}`});
+ const filename=`${fresh.agreement_number}-Service-Agreement.html`;
+ const document=await uploadDocument({file:new File([html],filename,{type:'text/html;charset=utf-8'}),name:filename,document_type:'Service Agreement',case_id:fresh.case_id,client_id:fresh.client_id,is_confidential:true,description:`${fresh.agreement_number}`});
  const result=await supabase.rpc('shab_file_service_agreement',{p_agreement_id:fresh.id,p_document_id:document.id,p_expected_updated_at:fresh.updated_at,p_expected_version:fresh.agreement_document_version||0,p_terms_version:AGREEMENT_TERMS_VERSION});
  if(result.error){
   // The database did not accept this version. Keep already filed historical files untouched.

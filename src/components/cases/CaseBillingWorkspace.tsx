@@ -24,7 +24,6 @@ import {
   updateFeeAgreement,
   updateFeeInstallment,
 } from '../../services/feeAgreementService';
-import { generateAndFileServiceAgreement } from '../../services/serviceAgreementDocumentService';
 import { AgreementDocuments } from '../agreements/AgreementDocuments';
 import { getCompanySettings, type CompanySettings } from '../../services/companySettingsService';
 import {
@@ -146,24 +145,6 @@ export function CaseBillingWorkspace({
   const netBillable = Math.max(0, ledgerSummary.totalBilled - ledgerSummary.totalCredited);
   const unbilledAgreementBalance = Math.max(0, (summary?.agreedFee ?? 0) - netBillable);
 
-  async function generateAgreementDocument() {
-    if (!selected) return;
-    if (!selected.service_category || selected.scope_items.length === 0) {
-      setError('Add the service category and at least one scope item before generating the agreement.');
-      return;
-    }
-    try {
-      setBusyId(selected.id);
-      setError(null);
-      await generateAndFileServiceAgreement({ agreement: selected, caseReference });
-      await loadAgreements();
-    } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : 'Unable to generate the service agreement.');
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   async function changeAgreementStatus(status: 'completed' | 'cancelled') {
     if (!selected) return;
     let cancellationReason: string | null = null;
@@ -265,11 +246,10 @@ export function CaseBillingWorkspace({
                     <span>{selected.agreement_number}</span>
                     <h4>{selected.title}</h4>
                     <p>{selected.service_category || tr("Service category pending")} · {billingModels.find((model) => model.value === selected.billing_model)?.label} · {selected.vat_rate}{tr("% VAT ·")}{" "}{trEnum(selected.status)}</p>
-                    <p>{tr("Document:")}{" "}{selected.document_status}{selected.agreement_document_version ? tr("· version {0}", [selected.agreement_document_version]) : ''}</p>
+                    <p>{tr("Document:")}{" "}{selected.document_status}</p>
                   </div>
                   {['draft', 'active'].includes(selected.status) && <div className="fee-agreement-actions">
                     <button className="fee-secondary-button" type="button" disabled={selected.document_status === 'signed'} onClick={() => setEditingAgreement(selected)}><Pencil size={15} />{" "}{tr("Edit")}</button>
-                    <button className="fee-secondary-button" type="button" disabled={busyId === selected.id || selected.document_status === 'signed'} onClick={() => void generateAgreementDocument()}><ScrollText size={15} /> {selected.agreement_document_id ? tr("New document version") : tr("Generate agreement")}</button>
                     <button className="fee-secondary-button" type="button" disabled={selected.document_status === 'signed'} onClick={() => setShowInstallmentForm(true)}><CalendarClock size={16} />{" "}{tr("Add Installment")}</button>
                     <button className="fee-secondary-button" type="button" disabled={busyId === selected.id} onClick={() => void changeAgreementStatus('completed')}>{tr("Complete")}</button>
                     <button className="fee-danger-button" type="button" disabled={busyId === selected.id} onClick={() => void changeAgreementStatus('cancelled')}>{tr("Cancel agreement")}</button>
