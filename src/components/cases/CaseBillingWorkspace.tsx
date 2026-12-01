@@ -371,7 +371,7 @@ export function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaul
     scope_items: agreement?.scope_items?.join('\n') ?? '', payment_terms_days: String(agreement?.payment_terms_days ?? 7),
     client_signatory_name: agreement?.client_signatory_name ?? '', client_signatory_title: agreement?.client_signatory_title ?? '',
     success_fee_trigger: agreement?.success_fee_trigger ?? '', scope_exclusions: agreement?.scope_exclusions ?? '',
-    responsible_professional: agreement?.responsible_professional ?? '', complaints_contact: agreement?.complaints_contact ?? 'info@shabadvocates.com', insurance_details: agreement?.insurance_details ?? '',
+    responsible_professional: agreement?.responsible_professional ?? '',
   });
   const [newId] = useState(() => crypto.randomUUID());
   const scheduleLocked = Boolean(agreement?.installments.some(i => !['planned', 'ready'].includes(i.status) || i.invoice_id));
@@ -398,7 +398,7 @@ export function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaul
       agreement_date: form.agreement_date, valid_from: form.valid_from || null, valid_until: form.valid_until || null,
       notes: form.notes.trim() || null, status: 'draft',
       success_fee_trigger: form.success_fee_trigger.trim() || null, scope_exclusions: form.scope_exclusions.trim() || null,
-      responsible_professional: form.responsible_professional.trim() || null, complaints_contact: form.complaints_contact.trim() || null, insurance_details: form.insurance_details.trim() || null,
+      responsible_professional: form.responsible_professional.trim() || null,
       service_category: form.service_category, service_subcategory: form.service_subcategory.trim() || null,
       scope_items: form.scope_items.split('\n').map((item) => item.trim()).filter(Boolean),
       payment_terms_days: Number(form.payment_terms_days), client_signatory_name: form.client_signatory_name.trim() || null,
@@ -443,8 +443,6 @@ export function AgreementModal({ caseId, clientId, agreement, vatEnabled, defaul
     {['success_fee', 'mixed'].includes(form.billing_model) && <label className="fee-field">{tr("Success fee %")}<input dir="ltr" type="number" min="0" max="100" step="0.01" value={form.success_fee_percentage} onChange={(e) => setForm({ ...form, success_fee_percentage: e.target.value })} /></label>}
     <label className="fee-field fee-field-wide">{tr("Excluded services")}<textarea dir="auto" rows={2} value={form.scope_exclusions} onChange={e=>setForm({...form,scope_exclusions:e.target.value})}/></label>
     <label className="fee-field">{tr("Responsible lawyer or consultant")}<input dir="auto" value={form.responsible_professional} onChange={e=>setForm({...form,responsible_professional:e.target.value})}/></label>
-    <label className="fee-field">{tr("Complaints contact")}<input dir="auto" value={form.complaints_contact} onChange={e=>setForm({...form,complaints_contact:e.target.value})}/></label>
-    <label className="fee-field fee-field-wide">{tr("Professional insurance details")}<textarea dir="auto" rows={2} placeholder={tr("Insurer, policy and coverage details, or an accurate statement of coverage")} value={form.insurance_details} onChange={e=>setForm({...form,insurance_details:e.target.value})}/></label>
     {['success_fee','mixed'].includes(form.billing_model)&&<label className="fee-field fee-field-wide">{tr("Success fee trigger and calculation basis")}<textarea dir="auto" rows={3} required placeholder={tr("Define the recovery or outcome, calculation basis and when payment becomes due")} value={form.success_fee_trigger} onChange={e=>setForm({...form,success_fee_trigger:e.target.value})}/></label>}
     <label className="fee-field fee-field-wide">{tr("Notes")}<textarea dir="auto" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
   </FeeModal>;

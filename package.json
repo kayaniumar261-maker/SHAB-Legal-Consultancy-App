@@ -1,7 +1,7 @@
 {
   "name": "shab-legal-consultancy-app",
   "private": true,
-  "version": "2.5.13",
+  "version": "2.5.14",
   "type": "module",
   "scripts": {
     "dev": "node ./scripts/start-dev.mjs --start",
