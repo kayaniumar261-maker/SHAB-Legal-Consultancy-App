@@ -2,7 +2,7 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);const {chromium}=require('playwright');
 assert.match(fs.readFileSync('src/layouts/AppLayout.tsx','utf8'),/className="app-shell"/);
-const sheets=['src/index.css','src/styles/ActionControls.css','src/styles/MobileExperience.css','src/styles/MobileFormAccess.css','src/styles/MobileResponsive.css','src/styles/WorkspaceUsability.css','src/pages/Hearings.css','src/components/clients/ClientFormModal.css','src/components/tasks/TaskFormModal.css','src/components/hearings/HearingFormModal.css','src/pages/PrivateSales.css','src/components/cases/CaseBillingWorkspace.css','src/pages/Payments.css'];
+const sheets=['src/index.css','src/styles/ActionControls.css','src/styles/MobileExperience.css','src/styles/MobileFormAccess.css','src/styles/MobileResponsive.css','src/styles/WorkspaceUsability.css','src/styles/CompactWorkspace.css','src/pages/Hearings.css','src/components/clients/ClientFormModal.css','src/components/tasks/TaskFormModal.css','src/components/hearings/HearingFormModal.css','src/pages/PrivateSales.css','src/components/cases/CaseBillingWorkspace.css','src/pages/Payments.css','src/pages/Cases.css'];
 const styles=sheets.map(file=>'<style>'+fs.readFileSync(file,'utf8')+'</style>').join('');
 const button=(text)=>'<button type="button">'+text+'</button>';
 const fields=(cls,n=18)=>Array.from({length:n},(_,i)=>'<label class="'+cls+'"><span>Field '+(i+1)+'</span><input aria-label="Field '+i+'" value="Long example value" /></label>').join('');
@@ -18,7 +18,7 @@ const fixtures={
 const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
 try{
- for(const width of [320,375,390,430,768,1280])for(const direction of ['ltr','rtl']){
+ for(const width of [320,375,390,430,440,768,1280])for(const direction of ['ltr','rtl']){
   const page=await browser.newPage({viewport:{width,height:844}});
   const show=async(body)=>{await page.setContent('<!doctype html><html dir="'+direction+'"><meta name="viewport" content="width=device-width, initial-scale=1">'+styles+'<body><div class="app-shell">'+body+'</div></body></html>');};
   await show(register);
@@ -41,13 +41,19 @@ try{
    }
   }
   await page.setViewportSize({width,height:844});
-  await show('<main class="page-content"><section class="finance-summary-grid executive">'+Array.from({length:5},()=>'<article class="finance-stat-card"><div class="finance-stat-icon">✓</div><div><span>Total billed</span><strong>AED 125,750.00</strong></div></article>').join('')+'</section></main>');
+  await show('<main class="page-content"><div class="payments-page"><section class="finance-summary-grid executive">'+Array.from({length:5},()=>'<article class="finance-stat-card"><div class="finance-stat-icon">✓</div><div><span>Total billed</span><strong>AED 125,750.00</strong></div></article>').join('')+'</section></div></main>');
   for(const amount of await page.locator('.finance-stat-card strong').all()) {
-   assert.equal(await amount.evaluate(e=>getComputedStyle(e).whiteSpace),'nowrap',`amount remains together ${width}`);
+   assert.ok(await amount.evaluate(e=>e.scrollWidth<=e.clientWidth+1),`amount text fits ${width}`);
    assert.ok(await amount.evaluate(e=>{const r=e.getBoundingClientRect(),p=e.closest('article').getBoundingClientRect();return r.right<=p.right+1 && r.left>=p.left-1;}),`amount fits its card ${width} ${direction}`);
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`finance overflow ${width} ${direction}`);
+  if(width<=760){
+   await show('<main class="page-content"><div class="payments-page"><nav class="finance-tabs">'+['Invoices','Payments','Vendor Bills','Adjustments'].map(button).join('')+'</nav></div><section class="cases-summary-grid">'+Array.from({length:8},()=>'<article class="cases-summary-card"><div><span>Hearings in 30 Days</span><strong>63</strong><small>Upcoming schedule</small></div></article>').join('')+'</section><section class="private-sales"><fieldset><legend>Download report</legend><div class="private-sales-fields"><label>From month<input type="month" value="2026-09" /></label><label>To month<input type="month" value="2026-12" /></label></div>'+button('Download PDF')+button('Download Excel')+'</fieldset></section></main>');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`report/tabs overflow ${width}`);
+   assert.ok((await page.locator('.cases-summary-grid').boundingBox()).height<440,`compact cases summary ${width}`);
+   for(const selector of ['.finance-tabs button','.private-sales input'])for(const el of await page.locator(selector).all())assert.ok(await el.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth+1;}),`visible control ${selector} ${width}`);
+  }
   await page.close();
  }
- console.log('Mobile layout including agreement form passed: 320/375/390/430/768/1280 widths, LTR/RTL, date/name separation, 44px actions, bottom-nav clearance and scrollable client/task/hearing modals at full/short heights.');
+ console.log('Mobile layout including agreement form passed: 320/375/390/430/440/768/1280 widths, LTR/RTL, payment totals, finance tabs, compact case summaries, report month controls, date/name separation, 44px actions, bottom-nav clearance and scrollable client/task/hearing modals at full/short heights.');
 }finally{await browser.close();}
