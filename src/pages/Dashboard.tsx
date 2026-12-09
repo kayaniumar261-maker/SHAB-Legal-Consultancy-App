@@ -651,15 +651,15 @@ export function Dashboard() {
 
       <section className="dashboard-workspace">
         <div className="dashboard-main-column">
-          <RecentCases />
+          <TaskWidget />
           <UpcomingHearings />
+          <RecentCases />
           <ActivityFeed />
           <Notifications />
           <StaffWorkload />
         </div>
 
         <div className="dashboard-secondary-column">
-          <TaskWidget />
           {administrator && <RevenueChart />}
           <RecentDocuments />
           <CaseDistribution />

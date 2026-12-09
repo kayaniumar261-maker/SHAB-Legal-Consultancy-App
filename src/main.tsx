@@ -6,6 +6,7 @@ import App from './App';
 import './index.css';
 import './styles/ActionControls.css';
 import './styles/MobileResponsive.css';
+import './styles/WorkspaceUsability.css';
 
 const rootElement = document.getElementById('root');
 

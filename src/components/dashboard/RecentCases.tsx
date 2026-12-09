@@ -191,13 +191,11 @@ export function RecentCases() {
 
                 <div className="case-title">
                   <strong>
-                    {item.case_number ||
-                      tr("Unnumbered Case")}
+                    {item.client?.full_name || tr("Unknown client")}
                   </strong>
 
                   <span>
-                    {item.case_type ||
-                      tr("Legal Matter")}
+                    {item.court_case_number || (item.case_number && !/^PENDING(?:-|$)/i.test(item.case_number) ? item.case_number : item.matter_number || tr("Case number pending"))}
                   </span>
                 </div>
 

@@ -132,15 +132,13 @@ export function UpcomingHearings() {
                   <Scale size={16} />
 
                   <strong>
-                    {hearing.case_number ||
-                      hearing.case_type ||
-                      tr("Court Hearing")}
+                    {hearing.client_name || tr("Court Hearing")}
                   </strong>
                 </div>
 
                 {hearing.client_name && (
                   <span className="hearing-client">
-                    {hearing.client_name}
+                    {hearing.case_number && !/^PENDING(?:-|$)/i.test(hearing.case_number) ? hearing.case_number : tr("Case number pending")}
                   </span>
                 )}
 
