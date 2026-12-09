@@ -75,3 +75,20 @@
  .app-shell .private-sales-table td[data-label]::before { content:attr(data-label); font-size:12px; color:#475569; font-weight:700; }
  .app-shell .agreement-progress { display:grid; grid-template-columns:1fr 1fr; font-size:13px; }
 }
+
+/* Route-qualified rules must outrank late-loaded page styles. */
+@media (max-width:760px) {
+  .app-shell .payments-page .finance-summary-grid.executive { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .app-shell .payments-page .finance-stat-card { min-height:76px; padding:12px; gap:12px; }
+  .app-shell .payments-page .finance-stat-card > div:last-child { flex:1; }
+  .app-shell .payments-page .finance-stat-card strong { font-size:20px !important; white-space:normal; overflow-wrap:anywhere; }
+  .app-shell .payments-page .finance-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; min-width:0; box-sizing:border-box; overflow:visible; gap:4px; }
+  .app-shell .payments-page .finance-tabs > :is(button,a) { min-width:0; min-height:44px; justify-content:center; padding:8px; font-size:13px; white-space:normal; text-align:center; }
+  .app-shell .cases-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .app-shell .cases-summary-grid .cases-summary-card { min-height:86px; padding:12px; gap:8px; align-items:flex-start; }
+  .app-shell .cases-summary-grid .cases-summary-icon { display:none; }
+  .app-shell .cases-summary-grid .cases-summary-card span { font-size:12px; line-height:1.4; }
+  .app-shell .cases-summary-grid .cases-summary-card strong { font-size:20px; white-space:normal; overflow-wrap:anywhere; }
+  .app-shell .cases-summary-grid .cases-summary-card small { display:none; }
+  .app-shell .cases-summary-grid .cases-summary-card.financial { grid-column:1 / -1; }
+}

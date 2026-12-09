@@ -18,3 +18,15 @@
 .private-sales-table h2 { margin-block-end: .35rem; }
 .private-sales-table p { margin-block-end: .5rem; }
 .private-sales-forms { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }
+
+/* Native date/month controls have intrinsic widths in mobile Safari. */
+.private-sales :is(fieldset,label,input,select,textarea) { box-sizing:border-box; min-width:0; max-width:100%; }
+.private-sales :is(input:not([type=checkbox]),select,textarea) { width:100%; min-height:44px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#172033; font:inherit; }
+.private-sales input::-webkit-date-and-time-value { text-align:start; }
+.private-sales fieldset { margin:0; padding:16px; border:1px solid #e2e8f0; border-radius:14px; background:#fff; }
+.private-sales legend { padding:0 6px; font-weight:700; }
+.private-sales fieldset > button { min-height:44px; margin:12px 8px 0 0; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; color:#172033; font:inherit; font-weight:600; }
+@media(max-width:760px) {
+  .private-sales :is(input,select,textarea) { font-size:16px; }
+  .private-sales .private-sales-fields { grid-template-columns:minmax(0,1fr); }
+}

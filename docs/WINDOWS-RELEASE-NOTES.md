@@ -1,11 +1,8 @@
-Mobile workspace improvements — v2.5.15.
+Mobile layout corrections — v2.5.16.
 
-- Adds a calendar agenda with readable event details and Today/Overdue task filters.
-- Improves mobile text, touch targets, financial amount formatting and navigation labels.
-- Shows client-first dashboard records and prioritizes daily tasks and hearings.
-- Adds mobile commission transaction cards and agreement progress indicators.
-- Keeps agreement form actions reachable on short screens.
+- Fixes clipped payment totals and makes all finance tabs visible on phones.
+- Compacts case summary cards so records require less scrolling.
+- Constrains sales report month inputs and styles download controls consistently.
+- Expands layout regression checks to 440px, report controls, case summaries and text overflow.
 
-No database migration. Existing account permissions and financial calculations are unchanged.
-
-Build tooling pins tar 8.1.5 to address the high-severity archive extraction advisory; Node.js 22 is required by CI.
+No database migration. Account permissions and financial calculations are unchanged.
