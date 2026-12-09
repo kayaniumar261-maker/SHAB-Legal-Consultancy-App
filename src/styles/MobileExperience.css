@@ -115,18 +115,7 @@
     color: var(--mobile-navy);
   }
 
-  .app-shell
-    .operations-mobile-link[href='/']
-    span {
-    font-size: 0;
-  }
 
-  .app-shell
-    .operations-mobile-link[href='/']
-    span::after {
-    content: 'Today';
-    font-size: 0.61rem;
-  }
 
   /*
    * Mobile dashboard foundation

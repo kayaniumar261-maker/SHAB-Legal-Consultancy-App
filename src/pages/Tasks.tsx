@@ -43,6 +43,7 @@ import { DeleteTaskModal } from '../components/tasks/DeleteTaskModal';
 import { DeletionRequestModal } from '../components/staff/DeletionRequestModal';
 import { useAccessProfile } from '../hooks/useAccessProfile';
 import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh';
+import { hearingDayStart } from '../utils/hearingReference';
 import './Tasks.css';
 import './Tasks.mobile.css';
 
@@ -123,8 +124,7 @@ export function Tasks() {
     setError(null);
 
     try {
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
+      const startOfToday = hearingDayStart();
       const endOfToday = new Date(startOfToday);
       endOfToday.setDate(endOfToday.getDate() + 1);
 
@@ -132,7 +132,7 @@ export function Tasks() {
         search,
         status: statusFilter,
         statusIn:
-          dateParam === 'today'
+          (dateParam === 'today' || dateParam === 'overdue')
             ? ['Pending', 'In Progress']
             : undefined,
         priority: priorityFilter,
@@ -148,7 +148,7 @@ export function Tasks() {
         dueBefore:
           dateParam === 'today'
             ? endOfToday.toISOString()
-            : undefined,
+            : dateParam === 'overdue' ? new Date().toISOString() : undefined,
       };
 
       const [
@@ -401,15 +401,17 @@ export function Tasks() {
     setPriorityFilter('all');
     setAssignedStaffFilter('all');
     setPage(1);
+    const next = new URLSearchParams(searchParams); next.delete('date'); setSearchParams(next, {replace:true});
   };
 
   const hasActiveFilters =
-    search.trim().length > 0 ||
+    Boolean(dateParam) || search.trim().length > 0 ||
     statusFilter !== 'all' ||
     priorityFilter !== 'all' ||
     assignedStaffFilter !== 'all';
 
   const filteredLabel = useMemo(() => {
+    if (dateParam === 'overdue') return 'Overdue tasks';
     if (dateParam === 'today') {
       return 'Tasks due today';
     }
@@ -609,7 +611,7 @@ export function Tasks() {
 
       <section className="tasks-status-row">
         <div>
-          <strong>{filteredLabel}</strong>
+          <strong>{tr(filteredLabel)}</strong>
           <span>
             {totalCount}{' '}
             {totalCount === 1 ? tr("task") : tr("tasks")}
@@ -631,6 +633,13 @@ export function Tasks() {
         </div>
       ) : null}
 
+      <div className="workspace-view-switch" role="group" aria-label={tr("Task view")}>
+        {(['all', 'today', 'overdue'] as const).map(view => <button key={view} type="button" aria-pressed={(dateParam || 'all') === view} onClick={() => {
+          const next = new URLSearchParams(searchParams);
+          if (view === 'all') next.delete('date'); else next.set('date', view);
+          setStatusFilter('all'); setPage(1); setSearchParams(next, {replace:true});
+        }}>{tr(view === 'all' ? 'All tasks' : view === 'today' ? 'Today' : 'Overdue')}</button>)}
+      </div>
       <section className="tasks-table-wrapper">
         <table className="tasks-table">
           <thead>

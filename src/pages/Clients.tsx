@@ -363,7 +363,7 @@ export function Clients() {
               setSearchTerm(event.target.value);
               setPage(1);
             }}
-            placeholder={tr("Search name, code, phone, email, company, Emirates ID or passport")}
+            placeholder={tr("Search clients by name, phone or reference")}
             aria-label={tr("Search clients")}
           />
         </div>

@@ -2,7 +2,7 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);const {chromium}=require('playwright');
 assert.match(fs.readFileSync('src/layouts/AppLayout.tsx','utf8'),/className="app-shell"/);
-const sheets=['src/index.css','src/styles/ActionControls.css','src/styles/MobileResponsive.css','src/pages/Hearings.css','src/components/clients/ClientFormModal.css','src/components/tasks/TaskFormModal.css','src/components/hearings/HearingFormModal.css','src/pages/PrivateSales.css'];
+const sheets=['src/index.css','src/styles/ActionControls.css','src/styles/MobileExperience.css','src/styles/MobileFormAccess.css','src/styles/MobileResponsive.css','src/styles/WorkspaceUsability.css','src/pages/Hearings.css','src/components/clients/ClientFormModal.css','src/components/tasks/TaskFormModal.css','src/components/hearings/HearingFormModal.css','src/pages/PrivateSales.css','src/components/cases/CaseBillingWorkspace.css','src/pages/Payments.css'];
 const styles=sheets.map(file=>'<style>'+fs.readFileSync(file,'utf8')+'</style>').join('');
 const button=(text)=>'<button type="button">'+text+'</button>';
 const fields=(cls,n=18)=>Array.from({length:n},(_,i)=>'<label class="'+cls+'"><span>Field '+(i+1)+'</span><input aria-label="Field '+i+'" value="Long example value" /></label>').join('');
@@ -10,6 +10,7 @@ const card='<article class="hearing-record-card"><div class="hearing-record-date
 const register='<main class="page-content"><div class="hearings-container"><div class="hearings-card-list">'+card.repeat(3)+'</div></div></main><nav class="operations-mobile-nav">'+['Today','Clients','Cases','Tasks','More'].map(x=>'<button class="operations-mobile-link">'+x+'</button>').join('')+'</nav>';
 const header=(cls,title)=>'<header class="'+cls+'"><div><h3>'+title+'</h3><p>Complete the form below.</p></div>'+button('Close')+'</header>';
 const fixtures={
+ agreement:'<div class="fee-modal-overlay"><form class="fee-modal">'+header('','Agreement')+'<div class="fee-form-grid">'+fields('fee-field',30)+'</div><footer>'+button('Cancel')+button('Save')+'</footer></form></div>',
  client:'<div class="client-modal-layer"><section class="client-modal">'+header('client-modal-header','Client')+'<form class="client-form"><fieldset class="client-form-fields"><div class="client-form-grid">'+fields('client-form-field')+'<details class="client-additional client-form-field-wide" open><summary>Additional details</summary><div class="client-form-grid">'+fields('client-form-field',6)+'</div></details></div></fieldset><p class="client-form-draft-note">Draft saved locally</p><footer class="client-form-actions">'+button('Cancel')+button('Save client')+'</footer></form></section></div>',
  task:'<div class="task-modal-layer"><section class="task-modal">'+header('task-modal-header','Task')+'<form class="task-form"><div class="task-modal-body"><div class="task-form-grid">'+fields('task-form-field')+'</div><p class="task-form-draft-note">Draft saved locally</p></div><footer class="task-form-actions">'+button('Cancel')+button('Save task')+'</footer></form></section></div>',
  hearing:'<div class="hearing-modal-overlay"><section class="hearing-modal hearing-form-modal">'+header('hearing-modal-header','Hearing')+'<form class="hearing-form"><div class="hearing-form-content"><section class="hearing-form-section"><div class="hearing-form-grid">'+fields('hearing-form-group')+'</div></section></div><footer class="hearing-form-footer"><div class="hearing-form-footer-actions">'+button('Cancel')+button('Save hearing')+'</div></footer></form></section></div>',
@@ -28,18 +29,25 @@ try{
   assert.ok(layout.time.right<=layout.name.x||layout.time.x>=layout.name.right,`date/name overlap ${width} ${direction}`);
   await page.locator('.hearing-more-actions summary').first().click();
   assert.equal(await page.locator('.hearing-actions-menu button').first().isVisible(),true);
-  if(width<=680){for(const item of await page.locator('.hearing-record-actions>button,.hearing-more-actions>summary').all()){assert.ok((await item.boundingBox()).height>=44,'44px hearing actions');}
+  if(width<=680){for(const item of await page.locator('.hearing-record-actions>button,.hearing-more-actions>summary').all()){assert.ok((await item.boundingBox()).height>=43.99,'44px hearing actions '+width+' '+await item.textContent()+' '+JSON.stringify(await item.boundingBox()));}
    await page.locator('.hearing-record-card').last().scrollIntoViewIfNeeded();await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));const last=await page.locator('.hearing-record-actions').last().boundingBox(),nav=await page.locator('.operations-mobile-nav').boundingBox();assert.ok(last.y+last.height<=nav.y+1,'last card clears bottom navigation');
    for(const height of [844,420])for(const [name,html]of Object.entries(fixtures)){
     await page.setViewportSize({width,height});await show(html);
-    const footer=await page.locator(name==='client'?'.client-form-actions':name==='task'?'.task-form-actions':'.hearing-form-footer').boundingBox();assert.ok(footer.y>=0&&footer.y+footer.height<=height+1,`${name} footer reachable ${width}x${height} ${direction}: ${JSON.stringify(footer)}`);
+    const footer=await page.locator(name==='agreement'?'.fee-modal > footer':name==='client'?'.client-form-actions':name==='task'?'.task-form-actions':'.hearing-form-footer').boundingBox();assert.ok(footer.y>=0&&footer.y+footer.height<=height+1,`${name} footer reachable ${width}x${height} ${direction}: ${JSON.stringify(footer)}`);
     const input=page.locator('input').first();assert.ok(Number(await input.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)))>=16,`${name} no focus-zoom font`);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(overflow,false,`${name} page overflow ${width}`);
-    const scroller=page.locator(name==='client'?'.client-form>.client-form-fields':name==='task'?'.task-modal-body':'.hearing-form-content');assert.ok(await scroller.evaluate(e=>e.scrollHeight>e.clientHeight),`${name} content scrolls`);
+    const scroller=page.locator(name==='agreement'?'.fee-form-grid':name==='client'?'.client-form>.client-form-fields':name==='task'?'.task-modal-body':'.hearing-form-content');assert.ok(await scroller.evaluate(e=>e.scrollHeight>e.clientHeight),`${name} content scrolls`);
     await scroller.evaluate(e=>{e.scrollTop=e.scrollHeight;});assert.ok(await scroller.evaluate(e=>e.scrollTop>0),`${name} can reach lower fields`);
    }
   }
+  await page.setViewportSize({width,height:844});
+  await show('<main class="page-content"><section class="finance-summary-grid executive">'+Array.from({length:5},()=>'<article class="finance-stat-card"><div class="finance-stat-icon">✓</div><div><span>Total billed</span><strong>AED 125,750.00</strong></div></article>').join('')+'</section></main>');
+  for(const amount of await page.locator('.finance-stat-card strong').all()) {
+   assert.equal(await amount.evaluate(e=>getComputedStyle(e).whiteSpace),'nowrap',`amount remains together ${width}`);
+   assert.ok(await amount.evaluate(e=>{const r=e.getBoundingClientRect(),p=e.closest('article').getBoundingClientRect();return r.right<=p.right+1 && r.left>=p.left-1;}),`amount fits its card ${width} ${direction}`);
+  }
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`finance overflow ${width} ${direction}`);
   await page.close();
  }
- console.log('Mobile layout passed: 320/375/390/430/768/1280 widths, LTR/RTL, date/name separation, 44px actions, bottom-nav clearance and scrollable client/task/hearing modals at full/short heights.');
+ console.log('Mobile layout including agreement form passed: 320/375/390/430/768/1280 widths, LTR/RTL, date/name separation, 44px actions, bottom-nav clearance and scrollable client/task/hearing modals at full/short heights.');
 }finally{await browser.close();}

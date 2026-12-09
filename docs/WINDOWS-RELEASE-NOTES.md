@@ -1,7 +1,11 @@
-Single agreement and improved PDF layout — v2.5.12.
+Mobile workspace improvements — v2.5.15.
 
-- Presents one current agreement with one Open agreement PDF action.
-- Removes version numbers and history controls from the agreement page and printed document.
-- Reuses an unchanged agreement; updates replace its current document in normal lists. Historical evidence stays protected internally.
-- Redesigns party details, the fee schedule, headings and signature boxes while retaining the approved letterhead, email, website and wording.
-- Keeps signed copies protected.
+- Adds a calendar agenda with readable event details and Today/Overdue task filters.
+- Improves mobile text, touch targets, financial amount formatting and navigation labels.
+- Shows client-first dashboard records and prioritizes daily tasks and hearings.
+- Adds mobile commission transaction cards and agreement progress indicators.
+- Keeps agreement form actions reachable on short screens.
+
+No database migration. Existing account permissions and financial calculations are unchanged.
+
+Build tooling pins tar 8.1.5 to address the high-severity archive extraction advisory; Node.js 22 is required by CI.

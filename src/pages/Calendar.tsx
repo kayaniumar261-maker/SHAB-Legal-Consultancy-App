@@ -99,6 +99,8 @@ export function Calendar() {
     ),
   );
 
+  const [calendarView, setCalendarView] = useState<"agenda" | "month">(() => window.matchMedia("(max-width: 760px)").matches ? "agenda" : "month");
+
   const [events, setEvents] =
     useState<CalendarEvent[]>([]);
 
@@ -560,7 +562,20 @@ export function Calendar() {
         </div>
       )}
 
-      <section className="calendar-workspace">
+      <div className="workspace-view-switch" role="group" aria-label={tr("Calendar view")}>
+        <button type="button" aria-pressed={calendarView === 'agenda'} onClick={() => setCalendarView('agenda')}>{tr("Agenda")}</button>
+        <button type="button" aria-pressed={calendarView === 'month'} onClick={() => setCalendarView('month')}>{tr("Month")}</button>
+      </div>
+      {calendarView === 'agenda' && <section className="calendar-month-agenda" aria-label={tr("Monthly agenda")}>
+        {loading ? <p role="status">{tr("Loading events…")}</p> : filteredEvents.length === 0 ? <p>{tr("No events for the selected month and filters.")}</p> :
+          Object.entries(eventsByDay).sort(([a], [b]) => Number(a) - Number(b)).map(([day, dayEvents]) =>
+            <section key={day} className="calendar-agenda-day">
+              <h3>{new Intl.DateTimeFormat(getLocale('en-AE'), {weekday:'long', day:'numeric', month:'short'}).format(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), Number(day)))}</h3>
+              {dayEvents.slice().sort((a,b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()).map(event => <EventCard key={event.id} event={event} />)}
+            </section>)
+        }
+      </section>}
+      <section className="calendar-workspace" hidden={calendarView !== 'month'}>
         <div className="calendar-month-panel">
           <div className="calendar-weekdays">
             {weekDays.map(

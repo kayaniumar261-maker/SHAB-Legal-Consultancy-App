@@ -347,7 +347,7 @@ export function AppLayout() {
                 }
               >
                 <Icon size={20} />
-                <span>{tr(label)}</span>
+                <span>{tr(path === "/" ? "Today" : label)}</span>
               </NavLink>
             ))}
 
