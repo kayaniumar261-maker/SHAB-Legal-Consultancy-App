@@ -1001,3 +1001,14 @@
   }
 }
 .task-missing-details{padding:7px 10px;border-radius:8px;background:#fff4db;color:#8a520b;font-size:12px;font-weight:700}
+
+@media(max-width:760px) {
+ /* Notices span the card; action count varies by role and task status. */
+ .app-shell .tasks-table .task-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%; box-sizing:border-box; }
+ .app-shell .tasks-table .task-actions::before { flex-basis:100%; }
+ .app-shell .tasks-table .task-actions .task-missing-details { flex:0 0 100%; box-sizing:border-box; width:100%; margin:0; word-break:normal; overflow-wrap:normal; }
+ .app-shell .tasks-table .task-actions .action-button { width:44px; height:44px; min-width:44px; flex:0 0 44px; }
+ .app-shell .tasks-table .task-title-cell { grid-template-columns:minmax(0,1fr); }
+ .app-shell .tasks-table .task-title-cell::before { grid-column:1; grid-row:auto; }
+ .app-shell .tasks-table .task-title-cell :is(strong,.task-description) { grid-column:1; overflow-wrap:anywhere; }
+}

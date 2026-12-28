@@ -2,7 +2,7 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);const {chromium}=require('playwright');
 assert.match(fs.readFileSync('src/layouts/AppLayout.tsx','utf8'),/className="app-shell"/);
-const sheets=['src/index.css','src/styles/ActionControls.css','src/styles/MobileExperience.css','src/styles/MobileFormAccess.css','src/styles/MobileResponsive.css','src/styles/WorkspaceUsability.css','src/styles/CompactWorkspace.css','src/pages/Hearings.css','src/components/clients/ClientFormModal.css','src/components/tasks/TaskFormModal.css','src/components/hearings/HearingFormModal.css','src/pages/PrivateSales.css','src/components/cases/CaseBillingWorkspace.css','src/pages/Payments.css','src/pages/Cases.css'];
+const sheets=['src/index.css','src/styles/ActionControls.css','src/styles/MobileExperience.css','src/styles/MobileFormAccess.css','src/styles/MobileResponsive.css','src/styles/WorkspaceUsability.css','src/styles/CompactWorkspace.css','src/pages/Hearings.css','src/components/clients/ClientFormModal.css','src/components/tasks/TaskFormModal.css','src/components/hearings/HearingFormModal.css','src/pages/PrivateSales.css','src/components/cases/CaseBillingWorkspace.css','src/pages/Payments.css','src/pages/Cases.css','src/pages/CaseDetails.css','src/pages/Tasks.css'];
 const styles=sheets.map(file=>'<style>'+fs.readFileSync(file,'utf8')+'</style>').join('');
 const button=(text)=>'<button type="button">'+text+'</button>';
 const fields=(cls,n=18)=>Array.from({length:n},(_,i)=>'<label class="'+cls+'"><span>Field '+(i+1)+'</span><input aria-label="Field '+i+'" value="Long example value" /></label>').join('');
@@ -52,6 +52,14 @@ try{
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`report/tabs overflow ${width}`);
    assert.ok((await page.locator('.cases-summary-grid').boundingBox()).height<440,`compact cases summary ${width}`);
    for(const selector of ['.finance-tabs button','.private-sales input'])for(const el of await page.locator(selector).all())assert.ok(await el.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth+1;}),`visible control ${selector} ${width}`);
+  }
+  if(width<=760){
+   const longName='CECEP Techand Ecology & Environment co. Ltd. — شركة الاستشارات القانونية';
+   await show('<main class="page-content"><div class="case-details-page page-container"><section class="case-details-hero"><div class="case-details-hero-main"><h1>Rental Termination</h1><div class="case-details-subtitle"><a>'+longName+'</a></div></div><div class="case-details-progress-card">Stage: Intake</div></section><section class="case-details-narrative-grid"><article class="case-details-narrative-card"><h3>Facts Summary</h3><p>'+('Long reference '+ 'A'.repeat(180)+' العربية English facts. ').repeat(5)+'</p></article></section></div><table class="tasks-table"><tbody><tr><td class="task-title-cell"><strong>Verify the recalculated execution balance</strong><p class="task-description">'+longName+'</p></td><td class="task-actions"><p class="task-missing-details">No deadline</p>'+Array.from({length:5},()=>'<button class="action-button">✓</button>').join('')+'</td></tr></tbody></table></main>');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`long case/task overflow ${width} ${direction}`);
+   for(const selector of ['.case-details-narrative-card p','.case-details-subtitle a','.task-missing-details'])assert.ok(await page.locator(selector).evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}),`long content within screen ${selector} ${width}`);
+   assert.ok((await page.locator('.task-missing-details').boundingBox()).height<65,`notice does not split into letters ${width}`);
+   for(const action of await page.locator('.task-actions button').all())assert.ok((await action.boundingBox()).width>=44,`task touch target ${width}`);
   }
   await page.close();
  }
