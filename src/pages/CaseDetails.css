@@ -703,3 +703,18 @@
   }
 }
 
+
+/* Long client names and narrative text must not set the page's minimum width. */
+.app-shell .case-details-page { min-width:0; max-width:100%; grid-template-columns:minmax(0,1fr); }
+.app-shell .case-details-page :is(section,article,.case-details-hero-main,.case-details-subtitle,.case-details-subtitle a,.case-details-progress-card) { min-width:0; max-width:100%; box-sizing:border-box; }
+.app-shell .case-details-page :is(h1,h3,p,strong,a,.case-details-subtitle) { overflow-wrap:anywhere; }
+.app-shell .case-details-subtitle a { display:inline; }
+.app-shell .case-details-subtitle a svg { vertical-align:middle; margin-inline-end:6px; }
+@media(max-width:760px) {
+ .app-shell .case-details-page .case-details-hero { grid-template-columns:minmax(0,1fr); padding:16px; }
+ .app-shell .case-details-page :is(.case-details-overview-grid,.case-details-narrative-grid,.case-details-overview-body) { grid-template-columns:minmax(0,1fr); }
+ .app-shell .case-details-page .case-details-actions { display:flex; width:100%; }
+ .app-shell .case-details-page .case-details-actions > * { min-width:0; flex:1 1 140px; white-space:normal; }
+ .app-shell .case-details-page .case-details-narrative-card { padding:16px; }
+ .app-shell .case-details-page .case-details-kpi-card strong { white-space:normal; }
+}
