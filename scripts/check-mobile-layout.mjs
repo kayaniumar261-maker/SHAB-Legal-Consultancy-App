@@ -2,7 +2,7 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);const {chromium}=require('playwright');
 assert.match(fs.readFileSync('src/layouts/AppLayout.tsx','utf8'),/className="app-shell"/);
-const sheets=['src/index.css','src/styles/ActionControls.css','src/styles/MobileExperience.css','src/styles/MobileFormAccess.css','src/styles/MobileResponsive.css','src/styles/WorkspaceUsability.css','src/styles/CompactWorkspace.css','src/pages/Hearings.css','src/components/clients/ClientFormModal.css','src/components/tasks/TaskFormModal.css','src/components/hearings/HearingFormModal.css','src/pages/PrivateSales.css','src/components/cases/CaseBillingWorkspace.css','src/pages/Payments.css','src/pages/Cases.css','src/pages/CaseDetails.css','src/pages/Tasks.css'];
+const sheets=['src/pages/PracticeControls.css','src/index.css','src/styles/ActionControls.css','src/styles/MobileExperience.css','src/styles/MobileFormAccess.css','src/styles/MobileResponsive.css','src/styles/WorkspaceUsability.css','src/styles/CompactWorkspace.css','src/pages/Hearings.css','src/components/clients/ClientFormModal.css','src/components/tasks/TaskFormModal.css','src/components/hearings/HearingFormModal.css','src/pages/PrivateSales.css','src/components/cases/CaseBillingWorkspace.css','src/pages/Payments.css','src/pages/Cases.css','src/pages/CaseDetails.css','src/pages/Tasks.css'];
 const styles=sheets.map(file=>'<style>'+fs.readFileSync(file,'utf8')+'</style>').join('');
 const button=(text)=>'<button type="button">'+text+'</button>';
 const fields=(cls,n=18)=>Array.from({length:n},(_,i)=>'<label class="'+cls+'"><span>Field '+(i+1)+'</span><input aria-label="Field '+i+'" value="Long example value" /></label>').join('');
@@ -41,6 +41,9 @@ try{
    }
   }
   await page.setViewportSize({width,height:844});
+  await show('<main class="page-content"><div class="practice-controls"><section><h2>Deadline alerts & acknowledgements</h2><div class="practice-cards"><article class="practice-alert urgent"><h3>'+('Long mixed client name اسم العميل ').repeat(8)+'</h3><div class="practice-actions">'+button('Acknowledge responsibility')+'</div></article></div><form><fieldset><div class="practice-fields"><label>Expiry date<input type="date" value="2027-01-01"></label><label>Client<select><option>'+('Long client name ').repeat(20)+'</option></select></label></div>'+button('Record expiry')+'</fieldset></form></section></div></main>');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`practice controls overflow ${width} ${direction}`);
+  for(const el of await page.locator('.practice-controls input,.practice-controls select,.practice-controls button').all()) assert.ok((await el.boundingBox()).height>=44,`practice control touch target ${width}`);
   await show('<main class="page-content"><div class="payments-page"><section class="finance-summary-grid executive">'+Array.from({length:5},()=>'<article class="finance-stat-card"><div class="finance-stat-icon">✓</div><div><span>Total billed</span><strong>AED 125,750.00</strong></div></article>').join('')+'</section></div></main>');
   for(const amount of await page.locator('.finance-stat-card strong').all()) {
    assert.ok(await amount.evaluate(e=>e.scrollWidth<=e.clientWidth+1),`amount text fits ${width}`);

@@ -1,8 +1,8 @@
-Mobile case and task layout fixes — v2.5.17.
+Practice controls — v2.5.18.
 
-- Prevents long client names and case narratives from widening the screen.
-- Keeps task notices on their own row and action buttons at touch-friendly sizes.
-- Uses full-width task titles and descriptions on phones.
-- Adds narrow-screen LTR/RTL regression checks with long mixed-language text.
+- In-app limitation, hearing and document expiry alerts with responsible-person acknowledgement and administrator escalation.
+- Conflict-of-interest name screening before opening or changing case parties, with administrator decisions recorded.
+- POA, Emirates ID, passport and trade licence expiry register.
+- Previewable court workflow checklists with atomic task creation and duplicate prevention.
 
-No database or financial calculation changes.
+Requires the practice_controls database migration. Automatic email remains disabled; client portal remains blocked pending client-specific security controls. No salary or commission calculations changed.

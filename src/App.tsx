@@ -41,6 +41,8 @@ function lazyNamed<TProps extends object>(
   });
 }
 
+const PracticeControls = lazyNamed(() => import('./pages/PracticeControls'), 'PracticeControls');
+
 const Dashboard = lazyNamed(
   () => import('./pages/Dashboard'),
   'Dashboard',
@@ -229,6 +231,7 @@ function App() {
               element={<CaseDetails />}
             />
 
+            <Route path="/practice-controls" element={<PracticeControls />} />
             <Route path="/my-sales" element={<PrivateSales />} />
 
             <Route

@@ -32,6 +32,7 @@ jobs:
       - run: node scripts/check-financial-history.mjs
       - run: node scripts/check-confidential-documents.mjs
       - run: npm run check:behavior
+      - run: node scripts/check-practice-controls.mjs
       - run: node scripts/check-case-intake.mjs
       - run: node scripts/check-workflow-upgrades.mjs
       - run: node scripts/check-workflow-forms.mjs

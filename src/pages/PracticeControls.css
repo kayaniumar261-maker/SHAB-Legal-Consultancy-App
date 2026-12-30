@@ -1,0 +1,121 @@
+.practice-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  min-width: 0;
+  margin: auto;
+  padding-bottom: 100px;
+}
+.practice-controls section {
+  background: white;
+  border: 1px solid #e0e4e9;
+  border-radius: 16px;
+  padding: 20px;
+  min-width: 0;
+}
+.practice-controls p {
+  color: #526174;
+  line-height: 1.6;
+}
+.practice-controls h1,
+.practice-controls h2,
+.practice-controls h3 {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.practice-controls fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.practice-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.practice-controls label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.practice-controls input,
+.practice-controls select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid #cbd3df;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+}
+.practice-controls button,
+.practice-actions a {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid #c8ac53;
+  background: #faf6e9;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  white-space: normal;
+}
+.practice-controls button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.practice-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.practice-cards article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  border: 1px solid #dce2e9;
+  border-radius: 12px;
+}
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.practice-alert.overdue,
+.practice-error {
+  border: 1px solid #efaaaa;
+  background: #fff4f3;
+}
+.practice-error {
+  padding: 16px;
+  border-radius: 8px;
+}
+.practice-alert.urgent {
+  border-color: #d1b45d;
+}
+.practice-controls li {
+  margin-block: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .practice-fields,
+  .practice-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-controls section {
+    padding: 16px;
+  }
+  .practice-controls h1 {
+    font-size: 26px;
+  }
+  .practice-controls h2 {
+    font-size: 20px;
+  }
+}
