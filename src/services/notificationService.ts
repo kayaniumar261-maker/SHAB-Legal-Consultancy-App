@@ -1,3 +1,4 @@
+import { getPracticeAlerts } from './practiceControlsService';
 import type {
   PostgrestError,
 } from '@supabase/supabase-js';
@@ -121,6 +122,7 @@ export async function getNotificationCenterData():
     dashboardResult,
     urgentCasesResult,
     taskAlertsResult,
+    practiceAlertsResult,
   ] = await Promise.allSettled([
     getDashboardSummary(),
 
@@ -131,6 +133,7 @@ export async function getNotificationCenterData():
       isArchived: false,
     }),
     supabase.rpc('get_my_task_alerts'),
+    getPracticeAlerts(),
   ]);
 
   const items: PracticeNotification[] = [];
@@ -286,6 +289,16 @@ export async function getNotificationCenterData():
   } else {
     errors.push('Task alerts could not be loaded.');
   }
+
+  if (practiceAlertsResult.status === 'fulfilled') {
+    items.unshift(...practiceAlertsResult.value.map(alert => ({
+      id: `${alert.source_key}:${alert.due_at}:${alert.severity}:${alert.acknowledged_at ?? 'unacknowledged'}`,
+      title: `${alert.kind} · ${alert.severity}`,
+      message: `${alert.title} · ${alert.owner_name} · ${alert.acknowledged_at ? 'Acknowledged' : 'Acknowledgement required'}`,
+      tone: (alert.severity === 'upcoming' ? 'warning' : 'danger') as NotificationTone,
+      to: '/practice-controls',
+    })));
+  } else { errors.push('Deadline alerts could not be loaded.'); }
 
   return {
     items,

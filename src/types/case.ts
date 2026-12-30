@@ -33,6 +33,7 @@ export type CaseConfidentialityLevel =
 
 export interface Case {
   id: string;
+  conflict_review_note?: string | null;
 
   client_id: string;
   assigned_staff_id: string | null;
