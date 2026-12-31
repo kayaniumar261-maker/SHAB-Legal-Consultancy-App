@@ -33,6 +33,11 @@ jobs:
       - run: node scripts/check-confidential-documents.mjs
       - run: npm run check:behavior
       - run: node scripts/check-practice-controls.mjs
+      - run: node scripts/check-client-portal.mjs
+      - run: node scripts/check-portal-download.mjs
+      - run: node scripts/check-portal-ui.mjs
+        env:
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
       - run: node scripts/check-case-intake.mjs
       - run: node scripts/check-workflow-upgrades.mjs
       - run: node scripts/check-workflow-forms.mjs
@@ -57,6 +62,7 @@ jobs:
         with:
           deno-version: 2.5.6
       - run: deno check --node-modules-dir=manual supabase/functions/task-notifications/index.ts
+      - run: deno check --node-modules-dir=manual supabase/functions/client-portal-download/index.ts
       - run: npm run check:task-notifications
       - run: npm run check:localization
       - run: npm run build

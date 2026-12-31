@@ -1,5 +1,5 @@
 import { tr, useLocale } from '../i18n/locale';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Link, Navigate, Outlet } from 'react-router-dom';
 import { useState } from 'react';
 
 import { useAccessProfile } from '../hooks/useAccessProfile';
@@ -30,6 +30,7 @@ export function ProtectedRoute() {
     return (
       <div className="protected-loading"><div className="protected-loading-card" role="alert">
         <p>{signOutError || error || tr("Your SHAB application account is inactive. Contact an administrator.")}</p>
+        <p><Link to="/portal">Open client portal</Link></p>
         <button type="button" onClick={() => { void reload(); }}>{tr("Check access again")}</button>{' '}
         <button type="button" onClick={() => {
           setSignOutError(null);

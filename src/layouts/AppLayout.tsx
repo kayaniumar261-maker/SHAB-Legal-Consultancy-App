@@ -43,7 +43,7 @@ import '../styles/MobileFormAccess.css';
 import '../styles/CompactWorkspace.css';
 
 const navigationItems = [
-  { label: "Practice controls", path: "/practice-controls", icon: BookOpenCheck },
+  { label: "Client portal", path: "/client-portal", icon: Users, adminOnly: true },
   {
     get label() { return tr("Dashboard"); },
     path: '/',

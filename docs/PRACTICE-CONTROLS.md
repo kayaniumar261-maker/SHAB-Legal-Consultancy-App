@@ -1,3 +1,7 @@
+# Retired in v2.5.19
+
+Practice Controls has been withdrawn at the owner’s request. Historical records are retained. See CLIENT-PORTAL.md for the rollback and replacement. The description below documents v2.5.18 only.
+
 # Practice controls
 
 Internal feature: deadline alerts and acknowledgements, pre-opening conflict screening, document expiry metadata and court workflow checklists.
