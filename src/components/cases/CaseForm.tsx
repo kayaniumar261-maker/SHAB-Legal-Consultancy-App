@@ -1,4 +1,3 @@
-import { ConflictScreen } from './ConflictScreen';
 import { tr, useLocale } from '../../i18n/locale';
 import {
   FormEvent,
@@ -521,9 +520,6 @@ export function CaseForm({
     null,
   );
 
-  const [conflictNote, setConflictNote] = useState('');
-  useEffect(() => { setConflictNote(''); }, [formState.client_id, formState.opponent_name, formState.opponent_company]);
-  const conflictScreen = <ConflictScreen clientId={formState.client_id} opponent={formState.opponent_name} company={formState.opponent_company} exclude={caseRecord?.id} note={conflictNote} onNote={setConflictNote} />;
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
@@ -795,7 +791,7 @@ export function CaseForm({
     } as unknown as CaseInsert | CaseUpdate;
 
     try {
-      await onSubmit({...payload, conflict_review_note: conflictNote || null});
+      await onSubmit(payload);
 
       clearCaseDraft(draftStorageKey);
     } catch (submitError) {
@@ -929,7 +925,6 @@ export function CaseForm({
         </fieldset>
         <p>{tr('Case confidentiality is a classification label. Document access is controlled separately.')}</p>
       </details>
-      {conflictScreen}
       {error && <div className="case-form-error" role="alert"><AlertTriangle size={18} /><span>{tr(error)}</span></div>}
       <div className={isOnline ? 'case-form-draft-note' : 'case-form-draft-note offline'}>{isOnline ? tr('Draft is saved locally on this device until the matter is successfully saved.') : tr('Offline — draft is saved locally. Reconnect before saving this matter to SHAB.')}</div>
       <div className="case-form-actions case-intake-actions">
@@ -944,7 +939,6 @@ export function CaseForm({
       className="case-form"
       onSubmit={handleSubmit}
     >
-      {conflictScreen}
       {!caseRecord && <button type="button" className="secondary-action-button" disabled={loading} onClick={() => setQuickIntake(true)}>{tr("Back to essentials")}</button>}
       <div className="case-form-navigation">
         <div className="case-form-navigation-heading">

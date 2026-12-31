@@ -2,7 +2,7 @@ import { tr, useLocale } from '../i18n/locale';
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
 
 import { FormEvent, useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
@@ -97,6 +97,7 @@ export function Login() {
           <p className="login-description">{tr("Sign in with your email and password to access your practice dashboard.")}</p>
         </div>
 
+        <p><Link to="/portal">Client portal sign in</Link></p>
         <form className="login-form" onSubmit={handleSubmit}>
           <label className="login-label" htmlFor="email">{tr("Email address")}</label>
           <input dir="ltr"

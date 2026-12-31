@@ -41,7 +41,8 @@ function lazyNamed<TProps extends object>(
   });
 }
 
-const PracticeControls = lazyNamed(() => import('./pages/PracticeControls'), 'PracticeControls');
+const ClientPortal = lazy(() => import('./pages/ClientPortal').then(m => ({default: m.ClientPortal})));
+const ClientPortalAdmin = lazyNamed(() => import('./pages/ClientPortalAdmin'), 'ClientPortalAdmin');
 
 const Dashboard = lazyNamed(
   () => import('./pages/Dashboard'),
@@ -194,6 +195,7 @@ function App() {
           element={<AuthSetup />}
         />
 
+        <Route path="/portal" element={<ClientPortal />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route
@@ -231,7 +233,6 @@ function App() {
               element={<CaseDetails />}
             />
 
-            <Route path="/practice-controls" element={<PracticeControls />} />
             <Route path="/my-sales" element={<PrivateSales />} />
 
             <Route
@@ -255,6 +256,7 @@ function App() {
             />
 
             <Route element={<AdministratorRoute />}>
+              <Route path="/client-portal" element={<ClientPortalAdmin />} />
               <Route path="/agreements" element={<ServiceAgreements />} />
               <Route path="/imports" element={<Imports />} />
               <Route path="/payments" element={<Payments />} />

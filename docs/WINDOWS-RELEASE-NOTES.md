@@ -1,8 +1,8 @@
-Practice controls — v2.5.18.
+Client portal and Practice Controls rollback — v2.5.19.
 
-- In-app limitation, hearing and document expiry alerts with responsible-person acknowledgement and administrator escalation.
-- Conflict-of-interest name screening before opening or changing case parties, with administrator decisions recorded.
-- POA, Emirates ID, passport and trade licence expiry register.
-- Previewable court workflow checklists with atomic task creation and duplicate prevention.
+- Remove Practice Controls from navigation, case intake and notification integration while preserving records and audit history.
+- Add administrator-managed client access, approved case updates, selected document downloads and current invoice summaries.
+- Add an independent mobile-friendly client sign-in page and client-view preview.
+- Harden thirteen existing finance RPCs to require administrator access before reading or changing financial data.
 
-Requires the practice_controls database migration. Automatic email remains disabled; client portal remains blocked pending client-specific security controls. No salary or commission calculations changed.
+Requires the client_portal_and_retire_practice_controls migration and client-portal-download Edge Function. No client access or external email is created automatically. No salary or commission calculations changed.
